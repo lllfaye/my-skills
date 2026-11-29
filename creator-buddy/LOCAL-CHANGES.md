@@ -3,7 +3,7 @@
 本目录下的技能实体由 skills-manager 管理（registry 中 `source.type = import`，无上游同步）。
 以下改动是本地打的补丁，**重新从 GitHub 导入会覆盖**，覆盖后按本文件重新应用。
 
-最后更新：2026-11-22（第二轮：接入搜狗后备数据源）
+最后更新：2026-11-29（第三轮：接入写作流水线 gzh-minsheng-pipeline）
 
 ---
 
@@ -172,3 +172,27 @@ HTTP 与 HTTPS 均返回 `000`。判定为服务下线或解析记录被移除�
 
 搜狗验证记录：`weixin.sogou.com/weixin?type=2` 返回 200，单页 10 条；
 `tsn=1/2/3/4`（日/周/月/年）全部返回 0 条，说明该时间筛选已失效，须本地按时间戳过滤。
+
+---
+
+## 7. 写作流水线：接入 `../gzh-minsheng-pipeline`（第三轮，2026-11-29）
+
+**背景**：本 Skill 只覆盖检索与分析，写作环节的规矩（标题不进正文、不用表格、封面只答一个问题、
+自动出封面、成都落地口径、四项核对）此前散落在对话里，每次都要重新交代，且已因此返工多次。
+
+**改动**：
+
+1. 新建同级 Skill `/Users/ljl/.codebuddy/skills/gzh-minsheng-pipeline/`
+   - `SKILL.md`：七步流水线 + 十条硬性要求 + 封面铁律 + HTML 规范 + 核实纪律 + 返工清单
+   - `assets/wechat-template.html`：排版骨架，含一键复制、标题独立区
+   - `scripts/check_article.py`：客观检查（字数、超长段、AI 腔词、禁用 table/width/负缩进、
+     标题是否混入正文、区块完整性、封面文件是否齐）
+2. 根 `SKILL.md` 开头新增「⚠️ 写作类任务：必须同时加载 gzh-minsheng-pipeline」小节，
+   明确写作规范以那份为准
+3. `metadata.routes` 增加 `../gzh-minsheng-pipeline`
+
+**为什么放在同级目录而不是 gzh-Skills/ 下**：放在 `skills/` 一级才会被自动发现，
+用户直接说「写第 8 篇」也能触发；同时由本文件显式引用，实现「调用 creator-buddy 时一同加载」。
+
+**验证**：`check_article.py` 对 D07（合格稿）全绿；对构造的违规稿（含 table、width:100%、
+负缩进、标题混入正文、超长段、AI 腔）8 项全部报错，退出码 1。

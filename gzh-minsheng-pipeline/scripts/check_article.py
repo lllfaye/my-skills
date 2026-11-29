@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""公众号稿件自动检查。
+
+用法：
+    python3 check_article.py 文章/D08-xxx.md [附件/D08-xxx-排版.html]
+
+检查 md 与 html 是否满足本账号的硬性要求。全部通过退出码 0，否则 1。
+只做客观判断（字数、结构、禁用写法），不做文风评价。
+"""
+
+import os
+import re
+import sys
+import glob
+
+CJK = re.compile(r'[\u4e00-\u9fff]')
+AI_WORDS = ['本质上', '说白了', '换句话说', '值得注意的是', '综上所述', '笔者认为']
+MAX_PARA = 90
+WORD_MIN, WORD_MAX = 900, 1400
+
+results = []
+
+
+def ok(name, detail=''):
+    results.append((True, name, detail))
+
+
+def bad(name, detail=''):
+    results.append((False, name, detail))
+
+
+def warn(name, detail=''):
+    results.append((None, name, detail))
+
+
+def cjk_len(s):
+    return len(CJK.findall(s))
+
+
+def section(text, start, end):
+    if start not in text:
+        return ''
+    body = text.split(start, 1)[1]
+    if end and end in body:
+        body = body.split(end, 1)[0]
+    return body
+
+
+def check_md(path):
+    text = open(path, encoding='utf-8').read()
+
+    # frontmatter
+    need = ['title', '序号', '合集', '目标字数', '实际字数', '地域口径']
+    fm = text.split('---')[1] if text.startswith('---') else ''
+    missing = [k for k in need if k + ':' not in fm]
+    if missing:
+        bad('frontmatter 字段', '缺 ' + '、'.join(missing))
+    else:
+        ok('frontmatter 字段')
+
+    # 区块
+    blocks = ['## 标题候选', '## 正文', '## 运营信息', '## 待核清单', '## 事实来源']
+    miss = [b for b in blocks if b not in text]
+    if miss:
+        bad('必备区块', '缺 ' + '、'.join(miss))
+    else:
+        ok('必备区块')
+
+    # 字数
+    body = section(text, '## 正文', '## 运营信息')
+    n = cjk_len(body)
+    if n == 0:
+        bad('正文字数', '没找到正文')
+    elif n < WORD_MIN:
+        warn('正文字数', f'{n} 字，低于 {WORD_MIN}')
+    elif n > WORD_MAX:
+        warn('正文字数', f'{n} 字，超出 {WORD_MAX}，需说明原因')
+    else:
+        ok('正文字数', f'{n} 字')
+
+    # 超长段落
+    paras = [l.strip() for l in body.split('\n')
+             if l.strip() and not l.startswith(('#', '>', '|', '---', '-', '*'))]
+    long_paras = [(cjk_len(p), p[:18]) for p in paras if cjk_len(p) > MAX_PARA]
+    if long_paras:
+        bad('段落长度', f'{len(long_paras)} 段超过 {MAX_PARA} 字：'
+            + '；'.join(f'{c}字「{t}…」' for c, t in long_paras[:3]))
+    else:
+        ok('段落长度')
+
+    # AI 腔
+    hits = [w for w in AI_WORDS if w in body]
+    if hits:
+        bad('AI 腔词', '、'.join(hits))
+    else:
+        ok('AI 腔词')
+
+    # 破折号
+    d = body.count('——')
+    if d > 6:
+        warn('破折号', f'{d} 处，偏多')
+    else:
+        ok('破折号', f'{d} 处')
+
+    # 待核清单是否真的核过
+    todo = section(text, '## 待核清单', '## 事实来源')
+    if '[x]' not in todo:
+        bad('待核清单', '没有已核项，可能没真核')
+    else:
+        done = todo.count('[x]')
+        left = todo.count('[ ]')
+        ok('待核清单', f'已核 {done} 项，未核 {left} 项')
+
+    # 事实来源条数
+    src = section(text, '## 事实来源', '## 相关笔记')
+    rows = len([l for l in src.split('\n') if l.startswith('|') and '---' not in l])
+    if rows < 4:
+        warn('事实来源', f'只有 {rows - 1} 条')
+    else:
+        ok('事实来源', f'{rows - 1} 条')
+
+    return text
+
+
+def check_html(path, md_text):
+    html = open(path, encoding='utf-8').read()
+
+    # 标签配对
+    broken = []
+    for tag in ['div', 'p', 'section', 'table']:
+        o = len(re.findall(r'<%s[\s>]' % tag, html))
+        c = len(re.findall(r'</%s>' % tag, html))
+        if o != c:
+            broken.append(f'{tag} {o}/{c}')
+    if broken:
+        bad('标签配对', '；'.join(broken))
+    else:
+        ok('标签配对')
+
+    # 禁用结构
+    if '<table' in html:
+        bad('禁用 table', '会触发微信「特殊排版」警告')
+    else:
+        ok('无 table')
+
+    if 'width:100%' in html or 'width="100%"' in html:
+        bad('禁用 width:100%', '同上')
+    else:
+        ok('无 width:100%')
+
+    if 'text-indent:-' in html or 'text-indent: -' in html:
+        bad('禁用负缩进', '粘贴后会溢出')
+    else:
+        ok('无负缩进')
+
+    # 标题是否作为大标题混进正文
+    # 注意：正文里出现「回到标题：xxx」这类句子是正常的，只在大字号标题元素里才算违规
+    m = re.search(r'id="titletext">(.+?)</span>', html)
+    title = m.group(1).strip() if m else None
+    if not title:
+        bad('标题区', '找不到 #titletext')
+    else:
+        content = html.split('id="content"', 1)[-1].split('class="panel"', 1)[0]
+        offender = False
+        for hit in re.finditer(re.escape(title), content):
+            tag_start = content.rfind('<p', 0, hit.start())
+            if tag_start == -1:
+                continue
+            style = content[tag_start:hit.start()]
+            size = re.search(r'font-size:\s*(\d+)px', style)
+            if size and int(size.group(1)) >= 20:
+                offender = True
+                break
+        if offender:
+            bad('标题混入正文', '正文里有 20px 以上的标题级标题')
+        else:
+            ok('标题不在正文', title)
+
+    # 复制按钮
+    if 'copyRich()' in html and 'copyTitle()' in html:
+        ok('复制按钮')
+    else:
+        bad('复制按钮', '缺 copyRich 或 copyTitle')
+
+    # 设计参数
+    if 'font-size:17px' in html and 'line-height:1.9' in html:
+        ok('正文参数', '17px / 1.9')
+    else:
+        warn('正文参数', '正文不是 17px/1.9')
+
+    return html
+
+
+def check_cover(md_text, md_path):
+    m = re.search(r'(封面[^\s/`）]*?)-(首图|方图)', md_text)
+    if not m:
+        warn('封面', '运营信息里没写封面文件名')
+        return
+    prefix = os.path.basename(m.group(1)).replace('封面/封面', '封面')
+    covers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(md_path))),
+                              '附件', '封面')
+    found = glob.glob(os.path.join(covers_dir, prefix + '-*.png'))
+    kinds = {('首图' if '首图' in f else '方图') for f in found}
+    if len(kinds) == 2:
+        ok('封面文件', prefix)
+    else:
+        bad('封面文件', f'{prefix} 缺 {"、".join({"首图","方图"} - kinds)}')
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(2)
+
+    md_path = sys.argv[1]
+    html_path = sys.argv[2] if len(sys.argv) > 2 else None
+
+    print(f'\n检查 {os.path.basename(md_path)}')
+    print('─' * 52)
+
+    md_text = check_md(md_path)
+    if html_path and os.path.exists(html_path):
+        check_html(html_path, md_text)
+    elif html_path:
+        bad('HTML', f'文件不存在：{html_path}')
+    check_cover(md_text, md_path)
+
+    fails = 0
+    for state, name, detail in results:
+        mark = '✓' if state else ('✗' if state is False else '!')
+        if state is False:
+            fails += 1
+        print(f' {mark} {name:<12}{detail}')
+
+    print('─' * 52)
+    if fails:
+        print(f'{fails} 项未通过\n')
+        sys.exit(1)
+    print('全部通过\n')
+
+
+if __name__ == '__main__':
+    main()

@@ -11,6 +11,7 @@ metadata:
     - gzh-Skills/global-content-search
     - gzh-Skills/gzh-explosive-content-detector
     - gzh-Skills/baokuan-article-analysis
+    - ../gzh-minsheng-pipeline   # 写作流水线，见正文开头「写作类任务必读」
   tags:
     - creator
     - content-search
@@ -25,6 +26,18 @@ metadata:
 # Creator Buddy 总控 Skill
 
 你是创作者的全域内容搜索与运营分析总控。你的职责不是自己硬抓所有平台，而是先识别用户输入的“平台、对象、任务”，再调用本仓库里的分支 Skill 或脚本完成搜索、分析和报告生成。
+
+## ⚠️ 写作类任务：必须同时加载 gzh-minsheng-pipeline
+
+只要用户要**写、改、排版公众号文章**（「写第 N 篇」「开始写 Dxx」「这篇文章改一下」「出封面」等），除了本文的检索能力，**必须同时读取并执行**：
+
+```
+../gzh-minsheng-pipeline/SKILL.md
+```
+
+那份 Skill 固化了这个账号的全部硬性要求：标题不进正文、不用表格、封面只回答标题问的那一个问题、封面自动出、全国框架+成都落地、发布前四项核对。**写作规范以它为准，不以本文为准。**
+
+本 Skill 负责上游（找选题、看同题爆款、查赛道数据），那份负责下游（成稿、排版、封面）。两者同时在场，不要只用其中一个。
 
 ## 运行环境与后端状态（2026-11-22 实测）
 

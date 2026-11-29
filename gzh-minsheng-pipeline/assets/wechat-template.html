@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}} · 公众号排版稿</title>
+<style>
+  body{margin:0;padding:0;background:#EDEDED;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  .bar{position:sticky;top:0;z-index:9;background:#1B3A5C;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  .bar button{background:#E08A3C;color:#fff;border:0;border-radius:4px;padding:9px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .bar button:active{transform:translateY(1px);}
+  .bar .hint{font-size:13px;opacity:.85;line-height:1.5;}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px;}
+  .titlebar{background:#fff;padding:16px 20px;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .titlebar .label{font-size:12px;color:#999;letter-spacing:.5px;}
+  .titlebar .titletext{font-size:17px;font-weight:700;color:#1B3A5C;flex:1;min-width:200px;}
+  .titlebar .mini{background:#F2F6FA;color:#1B3A5C;border:1px solid #D8E2EC;border-radius:4px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;}
+  .titlebar .mini:active{transform:translateY(1px);}
+  .paper{background:#fff;padding:36px 30px;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .panel{margin-top:24px;background:#fff;padding:24px 30px;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .panel h3{margin:0 0 12px;font-size:15px;color:#1B3A5C;letter-spacing:.5px;}
+  .panel .tag{display:inline-block;background:#F2F6FA;color:#1B3A5C;font-size:13px;padding:5px 10px;border-radius:3px;margin:0 8px 8px 0;}
+  .panel p{margin:0 0 14px;font-size:14px;line-height:1.8;color:#555;}
+  .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:rgba(27,58,92,.95);color:#fff;padding:12px 22px;border-radius:24px;font-size:14px;opacity:0;transition:all .25s;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <button onclick="copyRich()">一键复制正文</button>
+  <span class="hint">点击后到公众号编辑器里按 ⌘V 粘贴，样式会保留</span>
+</div>
+
+<div class="wrap">
+
+<!-- 标题区：必须在 #content 外面，绝不能进正文 -->
+<div class="titlebar">
+  <span class="label">标题（不进正文，单独填进后台）</span>
+  <span class="titletext" id="titletext">{{TITLE}}</span>
+  <button class="mini" onclick="copyTitle()">复制标题</button>
+</div>
+
+<div class="paper">
+<div id="content">
+<section style="font-size:17px;line-height:1.9;color:#3f3f3f;letter-spacing:0.4px;word-wrap:break-word;overflow-wrap:break-word;">
+
+<!-- 导语块：前 300 字直接回答 -->
+<section style="margin:0 0 28px;padding:18px 20px;background:#F2F6FA;border-left:3px solid #1B3A5C;">
+<p style="margin:0;font-size:18px;line-height:1.85;color:#1B3A5C;">{{LEAD}}</p>
+</section>
+
+{{BODY}}
+
+</section>
+</div>
+</div>
+
+<div class="panel">
+  <h3>运营信息（不参与复制）</h3>
+  <p><strong>备选标题</strong><br>
+  {{ALT_TITLES}}</p>
+  <p><strong>搜索摘要</strong><br>
+  {{SUMMARY}}</p>
+  <p><strong>内容声明</strong>：素材来源官方媒体/网络新闻</p>
+  <p style="margin-bottom:0;"><strong>标签</strong><br>
+  {{TAGS}}</p>
+</div>
+
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function copyRich(){
+  var el = document.getElementById('content');
+  var range = document.createRange();
+  range.selectNodeContents(el);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) { ok = false; }
+  sel.removeAllRanges();
+  toast(ok ? '正文已复制，去编辑器按 ⌘V 粘贴' : '复制失败，请手动选中正文后按 ⌘C');
+}
+function copyTitle(){
+  var txt = document.getElementById('titletext').textContent;
+  var ok = false;
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch(e) { ok = false; }
+  toast(ok ? '标题已复制' : '复制失败，请手动选中标题');
+}
+</script>
+
+</body>
+</html>
