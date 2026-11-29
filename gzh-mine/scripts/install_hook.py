@@ -18,14 +18,14 @@ BUDDY = os.path.expanduser('~/.codebuddy/skills/creator-buddy')
 SKILL = os.path.join(BUDDY, 'SKILL.md')
 CHANGES = os.path.join(BUDDY, 'LOCAL-CHANGES.md')
 
-MARK = '写作类任务：必须同时加载 gzh-minsheng-pipeline'
+MARK = '写作类任务：必须同时加载 gzh-mine'
 
-HOOK = '''## ⚠️ 写作类任务：必须同时加载 gzh-minsheng-pipeline
+HOOK = '''## ⚠️ 写作类任务：必须同时加载 gzh-mine
 
 只要用户要**写、改、排版公众号文章**（「写第 N 篇」「开始写 Dxx」「这篇文章改一下」「出封面」等），除了本文的检索能力，**必须同时读取并执行**：
 
 ```
-../gzh-minsheng-pipeline/SKILL.md
+../gzh-mine/SKILL.md
 ```
 
 那份 Skill 固化了这个账号的全部硬性要求：标题不进正文、不用表格、封面只回答标题问的那一个问题、封面自动出、全国框架+成都落地、发布前四项核对。**写作规范以它为准，不以本文为准。**
@@ -34,15 +34,15 @@ HOOK = '''## ⚠️ 写作类任务：必须同时加载 gzh-minsheng-pipeline
 
 '''
 
-ROUTE = '    - ../gzh-minsheng-pipeline   # 写作流水线，见正文开头「写作类任务必读」\n'
+ROUTE = '    - ../gzh-mine   # 写作流水线，见正文开头「写作类任务必读」\n'
 
 CHANGELOG = '''
 ## 8. 写作流水线钩子（可重放）
 
-`python3 ~/.codebuddy/skills/gzh-minsheng-pipeline/scripts/install_hook.py`
+`python3 ~/.codebuddy/skills/gzh-mine/scripts/install_hook.py`
 
 重新导入本技能后执行一次即可恢复。钩子内容见
-`gzh-minsheng-pipeline/references/creator-buddy-hook.md`。
+`gzh-mine/references/creator-buddy-hook.md`。
 '''
 
 
@@ -55,7 +55,7 @@ def main():
 
     text = open(SKILL, encoding='utf-8').read()
     has_hook = MARK in text
-    has_route = '../gzh-minsheng-pipeline' in text
+    has_route = '../gzh-mine' in text
 
     if check_only:
         print(f'钩子段落：{"在" if has_hook else "缺"}')

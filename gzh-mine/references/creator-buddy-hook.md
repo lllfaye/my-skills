@@ -22,18 +22,18 @@ python3 scripts/install_hook.py
 ### 1. `SKILL.md` 的 metadata.routes 末尾
 
 ```yaml
-    - ../gzh-minsheng-pipeline   # 写作流水线，见正文开头「写作类任务必读」
+    - ../gzh-mine   # 写作流水线，见正文开头「写作类任务必读」
 ```
 
 ### 2. `SKILL.md` 正文开头，`# Creator Buddy 总控 Skill` 之后
 
 ```markdown
-## ⚠️ 写作类任务：必须同时加载 gzh-minsheng-pipeline
+## ⚠️ 写作类任务：必须同时加载 gzh-mine
 
 只要用户要**写、改、排版公众号文章**（「写第 N 篇」「开始写 Dxx」「这篇文章改一下」「出封面」等），除了本文的检索能力，**必须同时读取并执行**：
 
 ```
-../gzh-minsheng-pipeline/SKILL.md
+../gzh-mine/SKILL.md
 ```
 
 那份 Skill 固化了这个账号的全部硬性要求：标题不进正文、不用表格、封面只回答标题问的那一个问题、封面自动出、全国框架+成都落地、发布前四项核对。**写作规范以它为准，不以本文为准。**
@@ -49,6 +49,6 @@ python3 scripts/install_hook.py
 
 ## 判断标准
 
-如果你只想记一条：**只要有 `gzh-minsheng-pipeline` 这个技能在，写作规矩就不会丢。**
+如果你只想记一条：**只要有 `gzh-mine` 这个技能在，写作规矩就不会丢。**
 creator-buddy 的钩子丢了，最多是「调用 creator-buddy 时没自动想起用新技能」，
 下次你说「写第 8 篇」，新技能照样会自己触发。

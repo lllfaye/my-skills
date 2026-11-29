@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "skill_id": "976cee2c-9e2c-4819-9430-73f1d26c9c4c",
-  "path": "gzh-minsheng-pipeline",
-  "path_key": "gzh-minsheng-pipeline",
+  "path": "gzh-mine",
+  "path_key": "gzh-mine",
   "enabled": true,
   "tags": [],
   "source": {
