@@ -197,7 +197,8 @@ def check_cover(md_text, md_path):
     if not m:
         warn('封面', '运营信息里没写封面文件名')
         return
-    prefix = os.path.basename(m.group(1)).replace('封面/封面', '封面')
+    # 兼容「封面：封面Dxx-xxx」与「封面/封面Dxx-xxx」两种写法
+    prefix = os.path.basename(m.group(1).split('：')[-1]).replace('封面/封面', '封面')
     covers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(md_path))),
                               '附件', '封面')
     found = glob.glob(os.path.join(covers_dir, prefix + '-*.png'))
