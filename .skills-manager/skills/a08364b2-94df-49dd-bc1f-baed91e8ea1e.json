@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "a08364b2-94df-49dd-bc1f-baed91e8ea1e",
+  "path": "agent-browser",
+  "path_key": "agent-browser",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/vercel-labs/agent-browser.git",
+    "subpath": "skill-data/core",
+    "branch": null
+  }
+}
