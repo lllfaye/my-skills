@@ -255,3 +255,15 @@ Report: input type + path; method; theme/color; title, summary, inline image cou
 ## Extension Support
 
 Custom configuration via EXTEND.md — see Preferences.
+
+## 本机环境（本地补丁，详见 LOCAL-NOTES.md）
+
+这台机器没有 Bun，也没有 `/Applications/Google Chrome.app`。所有 `${BUN_X}` 一律替换为 `node`，
+运行前先设 Chrome 路径：
+
+```bash
+export WECHAT_BROWSER_CHROME_PATH="$HOME/.agent-browser/browsers/chrome-160.0.8195.19/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+```
+
+`check-permissions.ts` 报 "Bun runtime: Cannot run bun" 是误报，忽略。
+本机 EXTEND.md 已配好（theme=simple / color=red / method=browser），不需要再跑首次配置。
