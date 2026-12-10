@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "20a74dd8-0268-4a2b-95a8-5040ef5ac762",
+  "path": "chinese-git-workflow",
+  "path_key": "chinese-git-workflow",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

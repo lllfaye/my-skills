@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "d86a272c-ff6d-41bf-a78f-3a129f53917d",
+  "path": "dispatching-parallel-agents",
+  "path_key": "dispatching-parallel-agents",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

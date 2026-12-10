@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "42d0bd48-a2bc-4a89-a944-a9f94c17f81d",
+  "path": "workflow-runner",
+  "path_key": "workflow-runner",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

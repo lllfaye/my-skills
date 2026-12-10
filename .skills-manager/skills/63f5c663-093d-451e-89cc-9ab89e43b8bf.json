@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "63f5c663-093d-451e-89cc-9ab89e43b8bf",
+  "path": "executing-plans",
+  "path_key": "executing-plans",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

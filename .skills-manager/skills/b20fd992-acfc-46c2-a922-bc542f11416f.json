@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "b20fd992-acfc-46c2-a922-bc542f11416f",
+  "path": "chinese-code-review",
+  "path_key": "chinese-code-review",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

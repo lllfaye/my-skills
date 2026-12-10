@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "47e1a8c9-f518-43d3-b79f-b4ebada14eca",
+  "path": "using-git-worktrees",
+  "path_key": "using-git-worktrees",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

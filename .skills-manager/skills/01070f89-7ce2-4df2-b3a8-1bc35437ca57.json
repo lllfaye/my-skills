@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "01070f89-7ce2-4df2-b3a8-1bc35437ca57",
+  "path": "diagnosing-superpowers",
+  "path_key": "diagnosing-superpowers",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
