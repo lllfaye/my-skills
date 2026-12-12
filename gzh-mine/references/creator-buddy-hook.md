@@ -1,31 +1,44 @@
-# creator-buddy 钩子补丁（当前 v2：写作分支独占）
+# creator-buddy 钩子补丁（当前 v3：能力层 / 覆盖层分工）
 
-## 这个钩子解决什么
+## 先说清楚：钩子是可选的
 
-creator-buddy 里自带四个写作分支（长文 / 爆款标题 / 封面 / 排版），
-它们是为科技、AI 自媒体号写的，与本号的字数、标题纪律、封面规格、版式全部冲突。
+gzh-mine 是独立的一级技能，说「写第 N 篇」会直接触发它，**不依赖这个钩子**。
 
-v1 的钩子只说「必须同时加载 gzh-mine」，没说那四个分支要停用。
-结果两个技能同时在场时，模型会挑看起来更专业的那条执行——也就是 creator-buddy 那条。
-v2 把这件事写死：**写作分支归 gzh-mine 独占，creator-buddy 只保留检索。**
+钩子只解决一种情况：用户先说「用 creator-buddy 查一下爆款」，creator-buddy 先进了上下文，
+而 gzh-mine 还没进。这时没有任何机制会让 creator-buddy 自己想起「这个号有覆盖规则」——
+它的字面里根本没提这件事。钩子就是把这一句补进去。
 
-## 为什么会丢
+**但优先级不靠钩子成立。** 真正的机制在 gzh-mine 自己的「零、开工前必读」：
+声明式优先级 + 具体性优势 + 写稿前自检。钩子只是把「从 L0 侧进入」这条路径也覆盖上。
+
+## 三个版本的演进，以及为什么 v2 是错的
+
+| 版本 | 钩子说什么 | 问题 |
+|---|---|---|
+| v1 | 「必须同时加载 gzh-mine」 | 没说清两边冲突时听谁的，模型会挑更花哨的那条 |
+| v2 | 「四个写作分支一律禁用」 | **过度了**。等于让 gzh-mine 重写一套方法论，与「不重复造轮子」冲突 |
+| v3 | 「本文出能力，gzh-mine 出标准和数值」 | 保留工艺借用，只覆盖参数与目标函数 |
+
+v2 的错误值得记下来：为了「干净」而禁用整条分支，结果是 gzh-mine 得自己重新实现
+字数控制、结构、去 AI 腔、排版转换、出图——那才是真的重复造轮子。
+正确的做法是**覆盖参数，不是禁用分支**。
+
+## 为什么会被覆盖
 
 creator-buddy 是 skills-manager 管理的**导入型**技能。从 GitHub 重新导入时，
 整个目录被替换，本地补丁全部失效。
-
-丢了也不影响写作：本 skill 是独立的一级技能，说「写第 N 篇」会直接触发它。
-钩子只是保证「从 creator-buddy 那边进入时，写作不会跑偏」。
 
 ## 重放方式
 
 ```bash
 python3 ~/.skills-manager/skills/gzh-mine/scripts/install_hook.py          # 重放 / 升级
-python3 ~/.skills-manager/skills/gzh-mine/scripts/install_hook.py --check  # 只查，0 = 齐全
+python3 ~/.skills-manager/skills/gzh-mine/scripts/install_hook.py --check  # 只查，0 = 当前版本
 ```
 
-脚本幂等，且会**自动把 v1 原地升级为 v2**。它依次尝试三处副本，
-同一份文件（软链）只处理一次：
+脚本幂等，且能把**任意旧版本**（v1 / v2）整块替换成 v3——它用正则匹配
+「以 `## ⚠️ … gzh-mine …` 开头、到下一个二级标题之前」的整段，不依赖旧文本逐字一致。
+
+它依次尝试三处副本，同一份文件（软链）只处理一次：
 
 1. `~/.skills-manager/skills/creator-buddy` ← 主库，WorkBuddy 经软链读这里，改它最有效
 2. `~/.workbuddy/skills/creator-buddy`
@@ -36,35 +49,33 @@ python3 ~/.skills-manager/skills/gzh-mine/scripts/install_hook.py --check  # 只
 
 ## 补丁内容
 
-### 1. `SKILL.md` 的 `metadata.routes` 末尾
+### 1. `metadata.routes` 末尾
 
 ```yaml
-    - ../gzh-mine   # 写作流水线，见正文开头「写作分支由 gzh-mine 独占」
+    - ../gzh-mine   # 账号覆盖层，见正文开头「以 gzh-mine 为准」
 ```
 
 ### 2. `SKILL.md` 正文开头，`# Creator Buddy 总控 Skill` 之后
 
 ```markdown
-## ⚠️ 写作分支由 gzh-mine 独占（本技能只做检索）
+## ⚠️ 给「办事说明白」写稿：以 gzh-mine 为准（本技能只做能力层）
 
-只要用户要**写、改、排版公众号文章**（「写第 N 篇」「开始写 Dxx」「这篇文章改一下」「出封面」等），**必须读取并执行**：
+本文提供的是**通用能力与工艺**，不是这个号的写法。只要用户要给「办事说明白」写、改、排版公众号文章（「写第 N 篇」「开始写 Dxx」「这篇改一下」「出封面」等），必须先读取并执行：
 
 ../gzh-mine/SKILL.md
 
-那份 Skill 固化了这个账号的全部硬性要求：字数 900–1400、标题不进正文、不用表格、单段 ≤90 字、封面只回答标题问的那一个问题、封面自动出、全国框架+成都落地、发布前四项核对、违规词自查、成稿后存草稿箱。**写作规范以它为准，不以本文为准。**
+那份 Skill 是**账号级覆盖层**，逐项覆盖本文的通用默认值：字数 900–1400、单段 ≤90 字、标题「先准确，再扎心」、封面深蓝底 + 2–4 字、排版固定模板、发布前四项核对、违规词自查、成稿存草稿箱。**冲突时以它为准，不以本文为准。**
 
-**下面四个分支，在写这个号的稿子时一律不调用：**
+本文在这个流程里的分工：
 
-| 禁用分支 | 原因 |
+| 本文提供 | 本文不做 |
 |---|---|
-| `gzh-Skills/gzh-longform-writer` | 1500–4000 字，与本号 900–1400 冲突 |
-| `gzh-Skills/baokuan-title-generator` | 科技类爆款标题方法论，会把政策标题拽向违规词红线 |
-| `gzh-Skills/space-gzh-cover` | AI 产品信息图风格，与本号深蓝底封面不是同一维度 |
-| `gzh-Skills/space-wechat-layout` | 另有版式，与本号模板不兼容 |
+| 检索分支：`xhs-hotnotes`、`global-content-search`、`gzh-explosive-content-detector`、`baokuan-article-analysis` | 替这个号定标题 |
+| 正文结构、去 AI 腔手法（`gzh-longform-writer`） | 定字数与章节厚度 |
+| Markdown→内联 HTML 的转换手法（`space-wechat-layout`） | 定视觉风格与模板 |
+| 出图调用、2.35:1 安全区算法（`space-gzh-cover`） | 定封面文案与维度 |
 
-**能用的是检索部分**：`xhs-hotnotes`、`global-content-search`、`gzh-explosive-content-detector`、`baokuan-article-analysis`。产出按 gzh-mine 第十二节的「选题简报」规格落盘，只给标题级事实，不给写法。
-
-两者同时在场时：**上游查（本技能），下游写（gzh-mine）**，不要混着写。
+一句话：**本文出能力，gzh-mine 出标准和数值。**
 ```
 
 ### 3. `LOCAL-CHANGES.md`（可选）
@@ -76,4 +87,4 @@ python3 ~/.skills-manager/skills/gzh-mine/scripts/install_hook.py --check  # 只
 ## 判断标准
 
 只记一条：**只要 `gzh-mine` 在，写作规矩就不会丢。**
-钩子的作用是把「从 creator-buddy 进入」这条路径也堵上，不让那四个分支插进来。
+钩子的作用是让「从 creator-buddy 进入」也读到覆盖规则，而不是把那边封掉。

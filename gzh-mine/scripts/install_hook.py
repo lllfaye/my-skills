@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""给 creator-buddy 重放「写作分支由 gzh-mine 独占」钩子。
+"""给 creator-buddy 重放「以 gzh-mine 为准」钩子（可选，不是生效前提）。
 
 creator-buddy 是导入型技能，重新导入会覆盖本地补丁。本脚本幂等：
-钩子已是新版就跳过，是旧版就升级，没有就插入。任何时候跑都安全。
+钩子是当前版本就跳过，是旧版本就整块替换，没有就插入。任何时候跑都安全。
+
+**这个钩子只是加强手段。** gzh-mine 本身是独立技能，说「写第 N 篇」
+会直接触发它；钩子的作用只是保证从 creator-buddy 那边进来时，
+也能读到 gzh-mine 的覆盖规则。
 
 用法：
     python3 install_hook.py [--check]
 
-    --check  只检查，不改文件。退出码 0 = 新版钩子齐全
+    --check  只检查，不改文件。退出码 0 = 当前版本钩子齐全
 """
 
 import os
+import re
 import sys
 
 # creator-buddy 可能存在于三处：skills-manager 主库（WorkBuddy 经软链读这里）、
@@ -22,92 +27,74 @@ CANDIDATES = [
     os.path.expanduser('~/.codebuddy/skills/creator-buddy'),
 ]
 
-MARK_V1 = '写作类任务：必须同时加载 gzh-mine'
-MARK_V2 = '写作分支由 gzh-mine 独占'
+MARK = '给「办事说明白」写稿：以 gzh-mine 为准'
 
-ROUTE = '    - ../gzh-mine   # 写作流水线，见正文开头「写作分支由 gzh-mine 独占」\n'
+ROUTE = '    - ../gzh-mine   # 账号覆盖层，见正文开头「以 gzh-mine 为准」\n'
 
-# 旧版钩子原文，用于原地升级
-HOOK_V1 = '''## ⚠️ 写作类任务：必须同时加载 gzh-mine
+HOOK = '''## ⚠️ 给「办事说明白」写稿：以 gzh-mine 为准（本技能只做能力层）
 
-只要用户要**写、改、排版公众号文章**（「写第 N 篇」「开始写 Dxx」「这篇文章改一下」「出封面」等），除了本文的检索能力，**必须同时读取并执行**：
+本文提供的是**通用能力与工艺**，不是这个号的写法。只要用户要给「办事说明白」写、改、排版公众号文章（「写第 N 篇」「开始写 Dxx」「这篇改一下」「出封面」等），必须先读取并执行：
 
 ```
 ../gzh-mine/SKILL.md
 ```
 
-那份 Skill 固化了这个账号的全部硬性要求：标题不进正文、不用表格、封面只回答标题问的那一个问题、封面自动出、全国框架+成都落地、发布前四项核对。**写作规范以它为准，不以本文为准。**
+那份 Skill 是**账号级覆盖层**，逐项覆盖本文的通用默认值：字数 900–1400、单段 ≤90 字、标题「先准确，再扎心」、封面深蓝底 + 2–4 字、排版固定模板、发布前四项核对、违规词自查、成稿存草稿箱。**冲突时以它为准，不以本文为准。**
 
-本 Skill 负责上游（找选题、看同题爆款、查赛道数据），那份负责下游（成稿、排版、封面）。两者同时在场，不要只用其中一个。
+本文在这个流程里的分工：
 
-'''
-
-HOOK_V2 = '''## ⚠️ 写作分支由 gzh-mine 独占（本技能只做检索）
-
-只要用户要**写、改、排版公众号文章**（「写第 N 篇」「开始写 Dxx」「这篇文章改一下」「出封面」等），**必须读取并执行**：
-
-```
-../gzh-mine/SKILL.md
-```
-
-那份 Skill 固化了这个账号的全部硬性要求：字数 900–1400、标题不进正文、不用表格、单段 ≤90 字、封面只回答标题问的那一个问题、封面自动出、全国框架+成都落地、发布前四项核对、违规词自查、成稿后存草稿箱。**写作规范以它为准，不以本文为准。**
-
-**下面四个分支，在写这个号的稿子时一律不调用：**
-
-| 禁用分支 | 原因 |
+| 本文提供 | 本文不做 |
 |---|---|
-| `gzh-Skills/gzh-longform-writer` | 1500–4000 字，与本号 900–1400 冲突 |
-| `gzh-Skills/baokuan-title-generator` | 科技类爆款标题方法论，会把政策标题拽向违规词红线 |
-| `gzh-Skills/space-gzh-cover` | AI 产品信息图风格，与本号深蓝底封面不是同一维度 |
-| `gzh-Skills/space-wechat-layout` | 另有版式，与本号模板不兼容 |
+| 检索分支：`xhs-hotnotes`、`global-content-search`、`gzh-explosive-content-detector`、`baokuan-article-analysis` | 替这个号定标题 |
+| 正文结构、去 AI 腔手法（`gzh-longform-writer`） | 定字数与章节厚度 |
+| Markdown→内联 HTML 的转换手法（`space-wechat-layout`） | 定视觉风格与模板 |
+| 出图调用、2.35:1 安全区算法（`space-gzh-cover`） | 定封面文案与维度 |
 
-**能用的是检索部分**：`xhs-hotnotes`、`global-content-search`、`gzh-explosive-content-detector`、`baokuan-article-analysis`。产出按 gzh-mine 第十二节的「选题简报」规格落盘，只给标题级事实，不给写法。
-
-两者同时在场时：**上游查（本技能），下游写（gzh-mine）**，不要混着写。
+一句话：**本文出能力，gzh-mine 出标准和数值。**
 
 '''
+
+# 匹配任意版本的旧钩子：以 "## ⚠️ … gzh-mine …" 开头，到下一个二级标题之前
+BLOCK_RE = re.compile(r'^## ⚠️[^\n]*gzh-mine[^\n]*\n[\s\S]*?(?=^## |\Z)', re.M)
 
 CHANGELOG = '''
-## 9. 写作钩子升到 v2：从「同时加载」改为「写作分支独占」
+## 10. 写作钩子升到 v3：从「分支禁用」改为「能力层 / 覆盖层分工」
 
 `python3 ~/.skills-manager/skills/gzh-mine/scripts/install_hook.py`
 
-v1 只说了「必须同时加载 gzh-mine」，没说本技能那四个写作分支要停用，
-结果两边同时在场时模型会挑看起来更专业的那条执行。
-v2 补上禁用清单与检索白名单。旧版钩子会被原地替换。
+v2 把本文四个写作分支列为禁用，等于让 gzh-mine 重写一套方法论，与
+「不重复造轮子」冲突。v3 改成：本文出能力与工艺，gzh-mine 出参数与标准，
+冲突时以 gzh-mine 为准。旧版（v1 / v2）钩子会被整块替换。
 '''
 
 
 def patch_one(skill_md, check_only):
-    """返回 (状态字符串, 是否需要改)"""
+    """返回 (状态文字, 是否已改)"""
     if not os.path.exists(skill_md):
         return None, False
 
     text = open(skill_md, encoding='utf-8').read()
-    has_v2 = MARK_V2 in text
+    has_current = MARK in text
     has_route = '../gzh-mine' in text
 
     if check_only:
-        return ('v2 在' if has_v2 else 'v2 缺', has_route), False
+        return ('当前版本在' if has_current else '当前版本缺', has_route), False
 
-    if has_v2 and has_route:
-        return ('已是 v2，跳过', True), False
+    if has_current and has_route:
+        return ('已是最新，跳过', True), False
 
     changed = []
-    if not has_v2:
-        if HOOK_V1 in text:
-            text = text.replace(HOOK_V1, HOOK_V2, 1)
-            changed.append('v1→v2 升级')
-        elif '# Creator Buddy 总控 Skill\n' in text:
-            anchor = '# Creator Buddy 总控 Skill\n'
-            text = text.replace(anchor, anchor + '\n' + HOOK_V2, 1)
-            changed.append('新插入')
-        elif '再调用本仓库里的分支 Skill 或脚本完成搜索、分析和报告生成。\n' in text:
-            anchor = '再调用本仓库里的分支 Skill 或脚本完成搜索、分析和报告生成。\n'
-            text = text.replace(anchor, anchor + '\n' + HOOK_V2, 1)
-            changed.append('新插入')
+    if not has_current:
+        m = BLOCK_RE.search(text)
+        if m:
+            text = text[:m.start()] + HOOK + text[m.end():]
+            changed.append('旧钩子整块替换')
         else:
-            return ('找不到锚点，需手动', False), False
+            anchor = '# Creator Buddy 总控 Skill\n'
+            if anchor not in text:
+                return ('找不到锚点，需手动', False), False
+            text = text.replace(anchor, anchor + '\n' + HOOK, 1)
+            changed.append('新插入')
 
     if not has_route:
         anchor = '    - gzh-Skills/baokuan-article-analysis\n'
@@ -118,7 +105,7 @@ def patch_one(skill_md, check_only):
             changed.append('routes 锚点缺失（不影响写作）')
 
     open(skill_md, 'w', encoding='utf-8').write(text)
-    return ('；'.join(changed) or '无变化', True), True
+    return ('；'.join(changed), True), True
 
 
 def main():
@@ -138,22 +125,20 @@ def main():
         state, did_change = patch_one(skill_md, check_only)
         if state is None:
             continue
-        flag = '✓' if did_change else '·'
-        print(f'{flag} {root}')
+        print(f'{"✓" if did_change else "·"} {root}')
         print(f'    {state[0]} / routes {"在" if state[1] else "缺"}')
         if did_change:
             touched += 1
-        if check_only and not (state[0] == 'v2 在' and state[1]):
+        if check_only and not (state[0] == '当前版本在' and state[1]):
             missing.append(root)
 
     if check_only:
         return 0 if not missing else 1
 
-    # 记一笔
     changes = os.path.join(CANDIDATES[0], 'LOCAL-CHANGES.md')
     if touched and os.path.exists(changes):
         log = open(changes, encoding='utf-8').read()
-        if '写作钩子升到 v2' not in log:
+        if '写作钩子升到 v3' not in log:
             open(changes, 'a', encoding='utf-8').write('\n---\n' + CHANGELOG)
             print('✓ 已写入 LOCAL-CHANGES.md')
 
