@@ -569,7 +569,13 @@ python3 "$SKILL/scripts/set_draft_meta.py" --meta 附件/D08-xxx-投递.json --s
 python3 scripts/check_article.py 文章/D08-xxx.md 附件/D08-xxx-排版.html
 ```
 
-脚本会检查：字数区间、超长段落、AI 腔词、**正文与标题的违规词**、标题长度是否超 22 字、标题里有没有感叹号或表情、禁用 HTML 结构、标题是否混进正文、各区块是否齐全、封面两版是否存在。全绿再进入报告环节。
+脚本会检查：字数区间、超长段落、AI 腔词、**正文与标题的违规词**、标题长度是否超 22 字、标题里有没有感叹号或表情、禁用 HTML 结构、标题是否混进正文、各区块是否齐全、摘要长度、正文互链的属性、封面首图是否存在，**并顺手按微信规则裁一张 1:1、判字有没有顶到裁切线**。全绿再进入报告环节。
+
+封面那两项也可以单独跑：
+
+```bash
+python3 scripts/cover_check.py 附件/封面/封面D21-要自己提-首图.png     # 单张，退出码 0/1
+python3 scripts/cover_check.py --dir ~/Documents/Obsidian/微信公众号/附件/封面  # 全部
 
 ### 批量扫标题（改计划、批量定标题时用）
 
