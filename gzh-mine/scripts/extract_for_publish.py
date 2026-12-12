@@ -165,6 +165,28 @@ def parse_ops_block(md_path):
     return ops
 
 
+def parse_links(spec):
+    """把「D20 公积金能贷多少 | 想算清能贷多少，这篇把公式列全了」解析成结构。
+
+    一条互链写一行，多条用 ; 分隔。只记「链哪一篇」和「锚文本」，
+    真正的 href 从这里查：微信公众号/数据/合集与互链映射.md
+    """
+    spec = (spec or "").strip()
+    if not spec:
+        return []
+    out = []
+    for chunk in re.split(r"[;；]", spec):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        ref, _, anchor = chunk.partition("|")
+        ref = ref.strip()
+        anchor = anchor.strip()
+        m = re.match(r"(D\d{2})", ref)
+        out.append({"ref": m.group(1) if m else ref, "title": ref, "anchor": anchor})
+    return out
+
+
 def extract_title(html_text, fallback):
     """标题只在 .titlebar 的 #titletext 里。<title> 是排版稿名，不能当公众号标题用。"""
     m = re.search(r'<span[^>]*id="titletext"[^>]*>([\s\S]*?)</span>', html_text)
@@ -290,6 +312,7 @@ def main() -> int:
         summary = summary.replace("\n", " ")
 
     cover_first, cover_square = resolve_cover(ops.get("封面", ""), src.parent / "封面")
+    links = parse_links(ops.get("互链", ""))
 
     meta = {
         "title": title,
@@ -299,6 +322,7 @@ def main() -> int:
         "content_declaration": ops.get("内容声明", ""),
         "cover_first": cover_first,
         "cover_square": cover_square,
+        "related": links,
         "html": str(dst),
         "md": str(md) if md else None,
     }
@@ -325,6 +349,11 @@ def main() -> int:
         print(f"[ok] 封面方图：{cover_square or '（未找到，方图要单独生成）'}")
     else:
         print("[!] 没解析到封面路径。运营信息里写「封面：封面Dxx-文案-首图/方图.png」")
+    if meta["related"]:
+        for lk in meta["related"]:
+            print(f"[ok] 互链：{lk['ref']}「{lk['anchor'] or '（未写锚文本，用原文标题）'}」")
+    else:
+        print("[!] 运营信息里没有「互链：」，文末不会挂同合集上一篇（见第十四节）")
     print(f"[ok] 元数据：{meta_path}")
 
     if parser.img_count:

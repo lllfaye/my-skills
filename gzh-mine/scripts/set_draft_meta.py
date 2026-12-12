@@ -536,6 +536,33 @@ def set_cover(img_path, label="封面"):
 
 # ---------------------------------------------------------------- 保存
 
+def verify_links(expected):
+    """回读正文里的文章内链。
+
+    微信对 <a> 的要求是五个属性齐全（linktype="text" / data-linktype="2" /
+    textvalue / href / target），少一个就退化成普通外链、保存时被剥成纯文本，
+    而且不报错。所以只能回读 a[linktype="text"] 数数。
+    """
+    if not expected:
+        return
+    got = js("""(() => {
+      const eds = [...document.querySelectorAll('[contenteditable=true]')]
+        .filter(e => e.getBoundingClientRect().width > 100);
+      const body = eds[eds.length - 1];
+      if (!body) return [];
+      return [...body.querySelectorAll('a')]
+        .filter(a => (a.getAttribute('linktype') || '') === 'text')
+        .map(a => (a.getAttribute('textvalue') || a.innerText || '').trim().slice(0, 30));
+    })()""")
+    got = got if isinstance(got, list) else []
+    print(f"  · 正文互链：{len(got)} 条")
+    if len(got) < len(expected):
+        raise Abort(f"正文里只找到 {len(got)} 条文章内链，应该有 {len(expected)} 条"
+                    "（html 里的 <a> 属性不全，被微信剥成纯文本了）")
+    for t in got:
+        print(f"      - {t}")
+
+
 def save_draft():
     """最后一步。点之前再确认一次这不是「发表」。"""
     print("  · 保存为草稿")
@@ -677,6 +704,12 @@ def main():
         # 图片库弹窗，链路还没验证过，暂不自动点。
         if meta.get("cover_square"):
             skipped.append("封面方图（没自动化，后台传）")
+
+        if meta.get("related"):
+            verify_links(meta["related"])
+            done.append("正文互链")
+        else:
+            skipped.append("正文互链（meta 里没有「互链：」）")
 
         if a.save:
             save_draft()

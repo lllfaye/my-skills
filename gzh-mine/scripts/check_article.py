@@ -305,6 +305,36 @@ def check_summary(md_text):
     ok('摘要', f'{n} 字')
 
 
+def check_links(md_text, html_text):
+    """文末互链：写进 html 的 <a> 必须带齐微信认「文章链接」的五个属性。
+
+    少了 linktype / data-linktype，微信保存草稿时会把它当普通外链剥掉——
+    只留文字，成了纯文本，读者点不动，而且不会报错，特别难发现。
+    """
+    anchors = re.findall(r'<a\b[^>]*>(.*?)</a>', html_text or '', re.S)
+    if not anchors:
+        ops = section(md_text, '## 运营信息', '## 待核清单')
+        if re.search(r'互链[：:]', ops):
+            bad('互链', '运营信息写了「互链：」，但 html 里没有 <a>')
+        else:
+            warn('互链', '没有正文互链（新稿建议挂同合集上一篇）')
+        return
+
+    missing = []
+    for tag in re.findall(r'<a\b[^>]*>', html_text or ''):
+        low = tag.lower()
+        if 'mp.weixin.qq.com' not in low:
+            continue                      # 外站链接不管，本来就不该出现
+        need = ['linktype="text"', 'data-linktype="2"', 'textvalue=', 'href=']
+        lack = [k for k in need if k not in low]
+        if lack:
+            missing.append(','.join(lack))
+    if missing:
+        bad('互链属性', f'{len(missing)} 条缺 {"、".join(sorted(set(missing)))}——会被微信剥成纯文本')
+        return
+    ok('互链', f'{len(anchors)} 条，属性齐')
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -317,12 +347,15 @@ def main():
     print('─' * 52)
 
     md_text = check_md(md_path)
+    html_text = None
     if html_path and os.path.exists(html_path):
+        html_text = open(html_path, encoding='utf-8').read()
         check_html(html_path, md_text)
     elif html_path:
         bad('HTML', f'文件不存在：{html_path}')
     check_cover(md_text, md_path)
     check_summary(md_text)
+    check_links(md_text, html_text)
 
     fails = 0
     for state, name, detail in results:
