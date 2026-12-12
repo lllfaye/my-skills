@@ -558,6 +558,38 @@ def save_draft():
 
 # ---------------------------------------------------------------- 入口
 
+def ensure_editor():
+    """确认当前标签页是文章编辑器；不是就回到会话里留着的编辑页。
+
+    踩过的坑：合集弹窗里的「创建新合集」会整页跳去合集管理，把会话带跑偏，
+    之后每一次点击都在错误页面上。会话里通常还留着编辑页（tab 列表里
+    带 appmsg_edit 的那些），直接切回去比重新拼 URL 稳。
+    """
+    url = str(_js("location.href"))
+    if "appmsg_edit" in url:
+        return url
+
+    out = ab(["tab"])
+    ids = []
+    for line in out.splitlines():
+        if "appmsg_edit" not in line:
+            continue
+        m = re.search(r"\[t(\d+)\]", line)
+        if m:
+            ids.append(m.group(1))
+    for tid in reversed(ids):        # 编号大的通常是最近打开的草稿
+        try:
+            ab(["tab", "t" + tid])
+            time.sleep(2)
+            url = str(_js("location.href"))
+            if "appmsg_edit" in url:
+                print(f"[·] 已切回编辑页（t{tid}）")
+                return url
+        except Abort:
+            continue
+    return ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--meta", required=True, help="投递.json 路径")
@@ -583,9 +615,9 @@ def main():
         time.sleep(5)
 
     # 先确认在编辑器页，不然点了会乱
-    url = str(_js("location.href"))
-    if "appmsg_edit" not in (url or ""):
-        print(f"[x] 当前页不是文章编辑器：{url}")
+    url = ensure_editor()
+    if not url:
+        print("[x] 当前页不是文章编辑器，会话里也没找到编辑页")
         print("    先让 baoyu 存一次草稿，或用 --editor-url 指定")
         return 2
 
