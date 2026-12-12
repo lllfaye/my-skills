@@ -303,7 +303,14 @@ def set_author(name):
     if got.strip() != name:
         raise Abort(f"作者回读不一致：写入「{name}」，读回「{got}」")
     if counter.strip() != f"{len(name)}/8":
-        raise Abort(f"作者计数没跟上：{counter.strip()}，应为 {len(name)}/8（input 事件没派发？）")
+        # 本机走 CDP，微信的计数器只认可信键盘事件，永远停在 0/8（标题 0/64、
+        # 摘要 0/120 同样如此）。只要回读的 value 一致就以 value 为准——
+        # 计数只是展示层，真正提交读的是 input.value；后面勾原创时还会再验一次
+        # 「文字原创 · 作者：xxx」，那一步才是真正的兜底。
+        if counter.strip().startswith("0/"):
+            print(f"  ! 作者计数未刷新（{counter.strip()}），value 已回读一致，继续")
+        else:
+            raise Abort(f"作者计数没跟上：{counter.strip()}，应为 {len(name)}/8（input 事件没派发？）")
     print(f"  ✓ 作者：{name}（{counter.strip()}）")
 
 
