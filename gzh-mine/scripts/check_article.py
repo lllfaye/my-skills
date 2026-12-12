@@ -276,14 +276,20 @@ def check_cover(md_text, md_path):
     ok('封面文件', os.path.basename(first))
 
     # 1:1 不是第二个上传位，是微信从首图里现裁的（中间 42.55%）。
-    # 这里按同样规则裁一张出来，让人一眼看出字会不会被切。
+    # 这里按同样规则裁一张出来，判字有没有顶到裁切线。
     try:
-        from cover_check import check as crop_square
+        from cover_check import check as crop_square, edge_margin
         out, side, safe = crop_square(first, quiet=True)
-        if safe:
-            ok('封面 1:1 自检', f'{side}x{side} → {os.path.basename(out)}，确认字没被切')
+        margins = edge_margin(out)
+        if margins is None:
+            ok('封面 1:1 自检', f'{side}x{side}，整块无字')
+        elif safe:
+            ok('封面 1:1 自检',
+               f'{side}x{side}，字完整（左{margins[0]:.0%} 右{margins[1]:.0%}）')
         else:
-            warn('封面 1:1 自检', f'取景框 {side}px 超出图高，字大概率会被切')
+            bad('封面 1:1 自检',
+                f'字贴到裁切线上（左{margins[0]:.0%} 右{margins[1]:.0%}）'
+                f'，转发卡片会断头断尾；字宽压到 654px 内或拆两行')
     except Exception as e:
         warn('封面 1:1 自检', f'没跑成：{e}')
 

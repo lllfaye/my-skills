@@ -346,7 +346,11 @@ def main() -> int:
         print("[!] 运营信息里没有「合集：」，后台要手动勾")
     if cover_first:
         print(f"[ok] 封面首图：{cover_first}")
-        print(f"[ok] 封面方图：{cover_square or '（未找到，方图要单独生成）'}")
+        # 方图不上传，只是 1:1 自检结果；没有就现裁一张
+        if cover_square and Path(cover_square).exists():
+            print(f"[ok] 1:1 自检图：{cover_square}")
+        else:
+            print("[·] 方图还没裁，跑 cover_check.py 出 1:1 自检图（不上传）")
     else:
         print("[!] 没解析到封面路径。运营信息里写「封面：封面Dxx-文案-首图/方图.png」")
     if meta["related"]:

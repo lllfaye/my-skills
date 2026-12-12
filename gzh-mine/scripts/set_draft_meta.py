@@ -464,6 +464,17 @@ def set_summary(text):
 
 # ---------------------------------------------------------------- 封面
 
+def wait_dialog_title(title, timeout=10.0):
+    """等可见弹窗的标题变成某个值（比如「选择图片」→「编辑封面」）。"""
+    return wait_until(lambda: _truthy(_js(f"""(() => {{
+      const d = [...document.querySelectorAll('.weui-desktop-dialog')]
+        .find(x => x.getBoundingClientRect().width > 50);
+      if (!d) return false;
+      const t = d.querySelector('.weui-desktop-dialog__title');
+      return !!t && (t.innerText || '').trim() === {json.dumps(title)};
+    }})()""")), timeout, 0.5)
+
+
 def cover_is_set(selector=SEL_COVER_PREVIEW):
     """空封面也会有一个 background-image: url("")，所以不能只看有没有 url(，
     必须要求是真实的 http(s) 地址。这个坑卡了一轮。"""
@@ -480,19 +491,126 @@ def wait_cover_set(selector=SEL_COVER_PREVIEW, timeout=20):
     return wait_until(lambda: cover_is_set(selector), timeout, 1.0)
 
 
+def click_visible(css, desc=""):
+    """点第一个真正可点的目标：可见、且中心点没被别的元素盖住。
+
+    同一类元素常有好几个实例（空状态按钮 / 已设状态的「修改」/ 隐藏模板），
+    querySelector 拿到的往往是隐藏那个，agent-browser 会报 not visible 或 covered。
+    这里先用 elementFromPoint 验证中心点确实落在目标或它的子元素上，再打标记去点。
+    """
+    ok = _truthy(_js(f"""(() => {{
+      document.querySelectorAll('[data-gzm]').forEach(e => e.removeAttribute('data-gzm'));
+      for (const el of [...document.querySelectorAll({json.dumps(css)})]) {{
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        if (cy < 0 || cy > innerHeight || cx < 0 || cx > innerWidth) continue;
+        const hit = document.elementFromPoint(cx, cy);
+        if (!hit) continue;
+        if (hit === el || el.contains(hit) || hit.contains(el)) {{
+          el.setAttribute('data-gzm', '1');
+          return true;
+        }}
+      }}
+      return false;
+    }})()"""))
+    if not ok:
+        raise Abort(f"找不到可点的 {desc or css}")
+    ab(["click", '[data-gzm="1"]'])
+    time.sleep(0.9)
+
+
 def open_cover_menu():
-    """打开封面选择浮层。这个按钮是开关，已展开时再点会关掉，所以每一步都要看状态。"""
+    """把界面推进到「选择图片」弹窗（素材库）。
+
+    只走空封面那条路：点封面区 → 浮层菜单 → 从图片库选择。
+
+    已有封面时不硬闯——编辑器里根本没有换图入口：hover 出来的「修改」只会
+    打开「编辑封面」（只能拖裁剪框，里面那个「上一步」是 0×0 隐藏的），
+    页面上也没有删除按钮。要换只能删草稿重来。
+    """
     for _ in range(3):
-        if wait_text('link "从图片库选择"', 1.5):
+        if wait_text('heading "选择图片"', 1.0):
             return
+        if wait_text('link "从图片库选择"', 1.0):
+            click_text('link "从图片库选择"')
+            if wait_text('heading "选择图片"', 6):
+                return
+            continue
+        if cover_is_set():
+            raise Abort("这张草稿已经有封面，编辑器里换不了图；要换得删掉草稿重建")
         try:
-            ab(["click", SEL_COVER_BTN])
-        except Abort as e:
-            if "pop-opr__list" not in str(e):
-                raise
+            click_visible(SEL_COVER_BTN, "选择封面")
+        except Abort:
+            # 浮层已展开时，菜单自己是覆盖方，点到会报 covered，忽略即可
+            pass
         if wait_text('link "从图片库选择"', 3):
-            return
+            continue
     raise Abort("封面选择浮层打不开")
+
+
+def click_dialog_button(text, timeout=10.0):
+    """点可见弹窗里文字恰好等于 text 的按钮。
+
+    为什么不用 a11y ref：素材库弹窗里「下一步」「确认」会被 <::before>
+    之类的装饰层盖住，agent-browser 直接报 covered。DOM click 不受这个限制，
+    另外要等按钮从 disabled 变可用（选完图、上传完才可点）。
+    """
+    for w in BLOCKED_WORDS:
+        if w in text:
+            raise Abort(f"拒绝点击禁区按钮「{text}」")
+
+    end = time.time() + timeout
+    while time.time() < end:
+        res = _js(f"""(() => {{
+          const d = [...document.querySelectorAll('.weui-desktop-dialog')]
+            .find(x => x.getBoundingClientRect().width > 50);
+          if (!d) return 'no-dialog';
+          const b = [...d.querySelectorAll('button')]
+            .find(x => (x.innerText || '').trim() === {json.dumps(text)});
+          if (!b) return 'not-found';
+          if (b.disabled) return 'disabled';
+          b.click();
+          return 'clicked';
+        }})()""")
+        if res == "clicked":
+            time.sleep(1.0)
+            return
+        if res == "not-found":
+            raise Abort(f"弹窗里没有「{text}」按钮")
+        time.sleep(0.6)
+    raise Abort(f"「{text}」一直不可点")
+
+
+def click_image_item(name):
+    """在素材库里选中一张图。
+
+    条目结构是 .weui-desktop-img-picker__item，里面是 label + img + 文件名。
+    真实鼠标点击会报「covered by <::before>」——label 的伪元素盖在图片上，
+    所以这里用 DOM click，实测能正常选中（选完「下一步」才变可点）。
+    """
+    res = _js(f"""(() => {{
+      const d = [...document.querySelectorAll('.weui-desktop-dialog')]
+        .find(x => x.getBoundingClientRect().width > 50);
+      if (!d) return 'no-dialog';
+      const name = {json.dumps(name)};
+      let hit = null;
+      for (const e of d.querySelectorAll('*')) {{
+        if ((e.innerText || '').trim() !== name) continue;
+        if (e.getBoundingClientRect().width < 10) continue;
+        hit = e;                     // 取最后一个，前面往往是隐藏的同名模板
+      }}
+      if (!hit) return 'not-found';
+      const item = hit.closest('.weui-desktop-img-picker__item')
+                || hit.closest('label') || hit.closest('li') || hit.parentElement;
+      item.click();
+      return 'clicked';
+    }})()""")
+    if res == "not-found":
+        raise Abort(f"图片库里找不到 {name}")
+    if res == "no-dialog":
+        raise Abort("图片库弹窗不在了（是不是被关掉了）")
+    time.sleep(1.0)
 
 
 def set_cover(img_path, label="封面"):
@@ -504,29 +622,53 @@ def set_cover(img_path, label="封面"):
 
     print(f"  · {label}：打开选择器")
     open_cover_menu()
-
-    # 用文本找，不用 CSS：`.js_imagedialog` 有三个（首图/方图/视频各一个），
-    # querySelector 拿到的是第一个，很可能正是隐藏的那个
-    click_text('link "从图片库选择"')
-    if not wait_text('heading "选择图片"', 8):
+    if not snap_has('heading "选择图片"'):
         raise Abort("图片库弹窗没出来")
 
     name = img.name
-    if not snap_has(name):
+    # 列表是异步加载的，刚打开弹窗时直接判断会误判成「素材库没有」
+    if not wait_text(name, 3):
         print(f"  · {label}：素材库没有，先上传")
-        click_text('link "上传文件"')
-        time.sleep(1)
-        ab(["upload", "input[name=file]", str(img)])
-        time.sleep(4)
+        # 「上传文件」是个 <label>，点它的 ref 会被 label 自己盖住（covered by label）。
+        # 文件框 0 宽藏着，页面里又有好几个 input[type=file]，所以要定位到
+        # 可见弹窗里的那一个再塞文件，否则会传到别处、素材库一直不刷新。
+        if not _truthy(_js("""(() => {
+          document.querySelectorAll('[data-gzm]').forEach(e => e.removeAttribute('data-gzm'));
+          const d = [...document.querySelectorAll('.weui-desktop-dialog')]
+            .find(x => x.getBoundingClientRect().width > 50);
+          if (!d) return false;
+          const f = d.querySelector('input[type=file]');
+          if (!f) return false;
+          f.setAttribute('data-gzm', '1');
+          return true;
+        })()""")):
+            raise Abort("图片库弹窗里没有文件输入框")
+        ab(["upload", '[data-gzm="1"]', str(img)])
+        if not wait_text(name, 15):
+            raise Abort(f"上传后素材库里还是找不到 {name}（上传可能失败）")
+        print(f"  · {label}：已上传，列表刷新到了")
 
-    if not snap_has(name):
-        raise Abort(f"素材库里找不到 {name}（上传可能失败）")
+    click_image_item(name)
+    # 弹窗要从「选择图片」换成「编辑封面」，中间有动画；上传后列表重绘时
+    # 第一次点常常被吞掉，所以要重试，不能点一次就认。
+    for attempt in range(3):
+        click_dialog_button("下一步")
+        if wait_dialog_title("编辑封面", 8):
+            break
+    else:
+        raise Abort("点了三次下一步，还是没进到裁剪界面")
 
-    click_text(name)
-    time.sleep(0.8)
-    click_text('button "下一步"')
-    time.sleep(2.5)
-    click_text('button "确认"')
+    # 裁剪框里的图要等 CDN 加载完再点确认，早了会点空（确认完背景仍是 url("")）
+    wait_until(lambda: _truthy(_js("""(() => {
+      const d = [...document.querySelectorAll('.weui-desktop-dialog')]
+        .find(x => x.getBoundingClientRect().width > 50);
+      if (!d) return false;
+      return [...d.querySelectorAll('img')]
+        .some(i => /^https?:/.test(i.src || '') && i.getBoundingClientRect().width > 100);
+    })()""")), 10, 0.5)
+    time.sleep(1.2)
+
+    click_dialog_button("确认")
     time.sleep(2.5)
 
     if not wait_cover_set():
@@ -690,20 +832,19 @@ def main():
         if a.skip_cover:
             skipped.append("封面（--skip-cover）")
         elif meta.get("cover_first"):
-            # 已经有封面时，微信会把入口换成「替换」图标，原来的浮层打不开。
-            # 不硬闯，直接报告，避免把已经设好的封面改坏。
+            # 封面一旦设上，编辑器里就没有换图的入口了：hover 出来的「修改」
+            # 只会打开「编辑封面」（只能调裁剪框，里面那个「上一步」是 0×0 隐藏的），
+            # 页面上也没有删除按钮。所以这里不硬闯，避免把已设好的封面搞坏。
             if cover_is_set():
-                skipped.append("封面（当前已有封面，未替换；要换先清空或手动）")
+                skipped.append("封面（已有封面，编辑器内换不了：要换得删掉草稿重来）")
             else:
                 set_cover(meta["cover_first"], "封面首图")
                 done.append("封面首图")
         else:
             skipped.append("封面（meta 里没解析到路径）")
 
-        # 方图槽位：结构已摸到（.js_cover_preview_square），但和首图共用同一个
-        # 图片库弹窗，链路还没验证过，暂不自动点。
-        if meta.get("cover_square"):
-            skipped.append("封面方图（没自动化，后台传）")
+        # 方图不是上传项：1:1 是微信从首图里现裁的（中间 42.55%）。
+        # -方图.png 只是 cover_check.py 裁出来的自检图，看一眼字有没有被切就行。
 
         if meta.get("related"):
             verify_links(meta["related"])
