@@ -14,6 +14,9 @@ import re
 import sys
 import glob
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import risk_words
+
 CJK = re.compile(r'[\u4e00-\u9fff]')
 AI_WORDS = ['本质上', '说白了', '换句话说', '值得注意的是', '综上所述', '笔者认为']
 MAX_PARA = 90
@@ -45,6 +48,58 @@ def section(text, start, end):
     if end and end in body:
         body = body.split(end, 1)[0]
     return body
+
+
+def extract_titles(text):
+    """frontmatter 的 title 加上「标题候选」里的每一条。"""
+    out = []
+    m = re.search(r'^title:\s*(.+)$', text, re.M)
+    if m:
+        out.append(m.group(1).strip())
+    cand = section(text, '## 标题候选', '## 正文')
+    for line in cand.split('\n'):
+        mm = re.match(r'^\s*\d+[.、)]\s*(.+)$', line.strip())
+        if mm:
+            t = mm.group(1).strip()
+            if t and t not in out:
+                out.append(t)
+    return out
+
+
+def check_title(text):
+    titles = extract_titles(text)
+    if not titles:
+        warn('标题合规', '没找到标题')
+        return
+
+    red, yellow, tone, long_, punct = [], [], [], [], []
+    for t in titles:
+        r, y, o = risk_words.scan(t, title_mode=True)
+        red += [w for w in r if w not in red]
+        yellow += [w for w in y if w not in yellow]
+        tone += [w for w in o if w not in tone]
+        n = cjk_len(t)
+        if n > 22 and t not in long_:
+            long_.append(f'{n}字「{t[:16]}…」')
+        if re.search(r'[!！]', t) or re.search(r'[\U0001F300-\U0001FAFF\u2600-\u27BF]', t):
+            punct.append(t[:16])
+
+    if red:
+        bad('标题违规词', '、'.join(red))
+    elif yellow or tone:
+        warn('标题黄线词', '、'.join(yellow + tone))
+    else:
+        ok('标题合规', f'{len(titles)} 条')
+
+    if long_:
+        warn('标题过长', '；'.join(long_))
+    else:
+        ok('标题长度', '≤22 字')
+
+    if punct:
+        warn('标题标点', '有感叹号或表情：' + '、'.join(punct))
+    else:
+        ok('标题标点')
 
 
 def check_md(path):
@@ -95,6 +150,18 @@ def check_md(path):
         bad('AI 腔词', '、'.join(hits))
     else:
         ok('AI 腔词')
+
+    # 违规词（正文只查硬红线与黄线，不查术语）
+    red, yellow, _ = risk_words.scan(body)
+    if red:
+        bad('正文违规词', '、'.join(red))
+    elif yellow:
+        warn('正文黄线词', '、'.join(yellow))
+    else:
+        ok('正文违规词')
+
+    # 标题合规
+    check_title(text)
 
     # 破折号
     d = body.count('——')
