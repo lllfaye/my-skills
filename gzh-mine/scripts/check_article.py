@@ -20,6 +20,7 @@ import risk_words
 CJK = re.compile(r'[\u4e00-\u9fff]')
 AI_WORDS = ['本质上', '说白了', '换句话说', '值得注意的是', '综上所述', '笔者认为']
 MAX_PARA = 90
+SUMMARY_LIMIT = 100   # 微信上限 128，留余量
 WORD_MIN, WORD_MAX = 900, 1400
 
 results = []
@@ -276,6 +277,34 @@ def check_cover(md_text, md_path):
         bad('封面文件', f'{prefix} 缺 {"、".join({"首图","方图"} - kinds)}')
 
 
+def check_summary(md_text):
+    """运营信息里的「摘要：」是必填项 —— 它是草稿箱里唯一被抓过去自动填的字段。
+
+    不写的话微信会自动截正文前 54 字，经常截在句子中间。
+    """
+    ops = section(md_text, '## 运营信息', '## 待核清单')
+    m = re.search(r'^[\s\-*]*摘要[：:]\s*(.+)$', ops, re.M)
+    if not m:
+        bad('摘要', '运营信息里缺「摘要：」，微信会自己截前 54 字')
+        return
+    summary = m.group(1).strip()
+    n = len(summary)
+    if n == 0:
+        bad('摘要', '「摘要：」是空的')
+        return
+    if n > SUMMARY_LIMIT:
+        bad('摘要', f'{n} 字，超过 {SUMMARY_LIMIT}')
+        return
+    red, yellow, _ = risk_words.scan(summary)
+    if red:
+        bad('摘要违规词', '、'.join(red))
+        return
+    if yellow:
+        warn('摘要黄线词', '、'.join(yellow))
+        return
+    ok('摘要', f'{n} 字')
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -293,6 +322,7 @@ def main():
     elif html_path:
         bad('HTML', f'文件不存在：{html_path}')
     check_cover(md_text, md_path)
+    check_summary(md_text)
 
     fails = 0
     for state, name, detail in results:

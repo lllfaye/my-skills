@@ -318,6 +318,7 @@ metadata:
 ├ 文章/D07-离职后社保怎么处理.md
 ├ 附件/D07-离职后社保怎么处理-排版.html
 ├ 附件/D07-离职后社保怎么处理-投递.html    ← 由排版 html 抽正文生成，交给 baoyu 用
+├ 附件/D07-离职后社保怎么处理-投递.json    ← 标题/摘要/合集/封面路径，供投递和后台设封面读
 ├ 附件/封面/封面D07-看下个月-首图.png
 │            /封面D07-看下个月-方图.png
 │            /源文件/（原图留档）
@@ -332,11 +333,28 @@ title / aliases / tags / created / type / status / 序号 / 合集 / 目标字�
 ---
 ## 标题候选      （表格：3 个 + 推荐理由）
 ## 正文          （### 一、二、三…）
-## 运营信息      （搜索摘要 / 标签 / 合集 / 内容声明 / 封面 / 排版提示）
+## 运营信息      （摘要 / 合集 / 内容声明 / 封面 / 文末动作）
 ## 待核清单      （[x] 已核 / [ ] 未核 + 自我约束 callout）
 ## 事实来源      （表格：事实 / 来源）
 ## 相关笔记      （wikilink）
 ```
+
+「运营信息」按这个格式写，每项一行 `- 键：值`，脚本按这个格式解析：
+
+```markdown
+## 运营信息
+
+- 摘要：两个条件都满足就能提，但不会自动到账；不申请，钱一直躺在账户里。
+- 合集：公积金
+- 内容声明：素材来源官方媒体/网络新闻
+- 封面：封面D21-要自己提-首图/方图.png
+- 文末动作：让读者打开公积金 App 看能不能提
+```
+
+**摘要必须是「结论 + 一句限定」，≤100 字，不能是正文开头的复制。**
+它显示在分享卡片和搜一搜结果里，是读者看到的第二句话。不写的话微信会自动截正文前 54 字，经常截在句子中间。
+
+**没有「标签」这个字段。** 公众号文章层面只有「合集」和「话题」，标签是小红书的说法。要曝光靠标题和正文关键词。
 
 ## 九、投递到草稿箱
 
@@ -349,14 +367,23 @@ SKILL=~/.skills-manager/skills/gzh-mine
 python3 "$SKILL/scripts/extract_for_publish.py" 附件/D08-xxx-排版.html
 ```
 
-产出 `附件/D08-xxx-投递.html`。
+产出两个文件：
+
+- `附件/D08-xxx-投递.html` —— 只剩正文，给 baoyu 粘
+- `附件/D08-xxx-投递.json` —— 标题、摘要、合集、封面首图/方图路径，给第二步和后台设封面读
 
 **这一步不能省。** 排版 html 是 `.titlebar` + `#content` + `.panel` 三段，标题和运营信息都在正文外面；
 而 baoyu 的 `--html` 只认 `#output`，找不到就退回 `document.body` —— 直接把排版原件喂进去，
 会把标题栏、「复制标题」按钮、运营信息面板整块粘进正文。脚本把 `#content` 抽出来套进 `#output`，
 顺带报出正文里有没有 `<img>`。
 
-### 第二步：存草稿
+脚本会把算好的 `--summary` 直接打印成一条可复制的命令，不用手抄。
+
+> [!warning] 标题取的是 `.titlebar` 里的 `#titletext`，不是 `<title>`
+> `<title>` 是排版稿的文件名（形如「D21 租房能提公积金 · 公众号排版稿」），拿去当公众号标题会直接翻车。
+> 脚本找不到 `#titletext` 时会打 `[!]` 警告并退回 `<title>`，看到这个警告就必须改。
+
+### 第二步：存草稿（正文 + 标题 + 摘要）
 
 ```bash
 export WECHAT_BROWSER_CHROME_PATH="$HOME/.agent-browser/browsers/chrome-160.0.8195.19/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
@@ -365,6 +392,7 @@ cd ~/.skills-manager/skills/baoyu-post-to-wechat/scripts
 node wechat-article.ts \
   --title "标题" \
   --html "/Users/ljl/Documents/Obsidian/微信公众号/附件/D08-xxx-投递.html" \
+  --summary "从 投递.json 里读出来的那句" \
   --submit
 ```
 
@@ -372,6 +400,7 @@ node wechat-article.ts \
 - Chrome 路径必须给：baoyu 只认 `/Applications/Google Chrome.app` 等五个固定位置，认不出 Chrome for Testing
 - 首次跑会弹二维码，扫一次，之后登录态一直有效
 - html 路径写**绝对路径**，别用相对路径
+- `--summary` 给了就会写进 `#js_description` 并**回读校验**（日志出现 `Summary verified OK` 才算成）。不给就由微信自动截正文前 54 字
 
 ### 它做不到的四件事，报告里要说清
 
