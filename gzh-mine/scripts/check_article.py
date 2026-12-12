@@ -269,12 +269,23 @@ def check_cover(md_text, md_path):
     prefix = os.path.basename(m.group(1).split('：')[-1]).replace('封面/封面', '封面')
     covers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(md_path))),
                               '附件', '封面')
-    found = glob.glob(os.path.join(covers_dir, prefix + '-*.png'))
-    kinds = {('首图' if '首图' in f else '方图') for f in found}
-    if len(kinds) == 2:
-        ok('封面文件', prefix)
-    else:
-        bad('封面文件', f'{prefix} 缺 {"、".join({"首图","方图"} - kinds)}')
+    first = os.path.join(covers_dir, prefix + '-首图.png')
+    if not os.path.exists(first):
+        bad('封面文件', f'{prefix}-首图.png 不存在（要上传的只有这张 2.35:1）')
+        return
+    ok('封面文件', os.path.basename(first))
+
+    # 1:1 不是第二个上传位，是微信从首图里现裁的（中间 42.55%）。
+    # 这里按同样规则裁一张出来，让人一眼看出字会不会被切。
+    try:
+        from cover_check import check as crop_square
+        out, side, safe = crop_square(first, quiet=True)
+        if safe:
+            ok('封面 1:1 自检', f'{side}x{side} → {os.path.basename(out)}，确认字没被切')
+        else:
+            warn('封面 1:1 自检', f'取景框 {side}px 超出图高，字大概率会被切')
+    except Exception as e:
+        warn('封面 1:1 自检', f'没跑成：{e}')
 
 
 def check_summary(md_text):
