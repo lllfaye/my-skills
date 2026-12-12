@@ -1,0 +1,43 @@
+{
+  "schema": "gameskill-dialogue-1",
+  "start": "intro",
+  "default_locale": "zh-CN",
+  "characters": {
+    "narrator": "旁白"
+  },
+  "variables": {},
+  "nodes": [
+    {
+      "id": "intro",
+      "speaker": "narrator",
+      "line": "intro.line",
+      "choices": [
+        {
+          "id": "finish",
+          "text": "intro.finish",
+          "to": "end",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "speaker": "narrator",
+      "line": "end.line",
+      "ending": "done"
+    }
+  ],
+  "locales": {
+    "zh-CN": {
+      "intro.line": "这里是旅途的起点。",
+      "intro.finish": "出发。",
+      "end.line": "旅途开始了。"
+    }
+  },
+  "scenarios": {
+    "baseline": [
+      "finish"
+    ]
+  }
+}

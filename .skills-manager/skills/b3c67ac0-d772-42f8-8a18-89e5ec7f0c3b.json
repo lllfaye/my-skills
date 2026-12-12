@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "b3c67ac0-d772-42f8-8a18-89e5ec7f0c3b",
+  "path": "story-beat-planning-assistant",
+  "path_key": "story-beat-planning-assistant",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

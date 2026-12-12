@@ -1,0 +1,1416 @@
+{
+  "method": "Bounded-state traversal and deterministic scenario walks; not engine or player playtests.",
+  "graph": {
+    "status": "complete",
+    "states_discovered": 159,
+    "reachable_endings": [
+      "joint_search",
+      "ordinary_crossing",
+      "return_to_town"
+    ],
+    "unreachable_endings": [],
+    "unreachable_nodes": [],
+    "choices_never_available": [],
+    "dead_end_states": [],
+    "effect_errors": [],
+    "all_states_have_some_ending": true,
+    "states_without_ending_count": 0,
+    "states_without_ending_sample": [],
+    "ending_witnesses": {
+      "return_to_town": [
+        "arrival_leave"
+      ],
+      "ordinary_crossing": [
+        "greet",
+        "go_gate",
+        "buy_pass",
+        "cross"
+      ],
+      "joint_search": [
+        "greet",
+        "visit_dock",
+        "help",
+        "visit_shed",
+        "read_log",
+        "log_back",
+        "go_gate",
+        "rescue"
+      ]
+    },
+    "scope": "Every reachable state has SOME ending path if true; intentional menu loops may still run forever."
+  },
+  "scenarios": {
+    "joint_search": {
+      "status": "ended",
+      "ending": "joint_search",
+      "node": "end_rescue",
+      "state": {
+        "coins": 3,
+        "trust": 2,
+        "clue": true,
+        "helped": true,
+        "ticket": false
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_dock",
+          "to": "dock",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "dock",
+          "choice": "help",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_shed",
+          "to": "shed",
+          "before": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "shed",
+          "choice": "read_log",
+          "to": "log_read",
+          "before": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "log_read",
+          "choice": "log_back",
+          "to": "keeper",
+          "before": {
+            "coins": 3,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 3,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "rescue",
+          "to": "end_rescue",
+          "before": {
+            "coins": 3,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          }
+        }
+      ]
+    },
+    "ordinary_crossing": {
+      "status": "ended",
+      "ending": "ordinary_crossing",
+      "node": "end_cross",
+      "state": {
+        "coins": 0,
+        "trust": 1,
+        "clue": false,
+        "helped": false,
+        "ticket": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "buy_pass",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "cross",
+          "to": "end_cross",
+          "before": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        }
+      ]
+    },
+    "return_immediately": {
+      "status": "ended",
+      "ending": "return_to_town",
+      "node": "end_return",
+      "state": {
+        "coins": 2,
+        "trust": 0,
+        "clue": false,
+        "helped": false,
+        "ticket": false
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "arrival_leave",
+          "to": "end_return",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        }
+      ]
+    },
+    "rude_but_paid": {
+      "status": "ended",
+      "ending": "ordinary_crossing",
+      "node": "end_cross",
+      "state": {
+        "coins": 1,
+        "trust": 1,
+        "clue": false,
+        "helped": true,
+        "ticket": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "accuse",
+          "to": "warning",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "warning",
+          "choice": "defiant",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_dock",
+          "to": "dock",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "dock",
+          "choice": "help",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "buy_pass",
+          "to": "gate",
+          "before": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 1,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": true
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "cross",
+          "to": "end_cross",
+          "before": {
+            "coins": 1,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": true
+          },
+          "after": {
+            "coins": 1,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": true
+          }
+        }
+      ]
+    },
+    "insufficient_coins": {
+      "status": "blocked",
+      "blocked_choice": "buy_pass",
+      "node": "gate",
+      "state": {
+        "coins": 1,
+        "trust": 1,
+        "clue": false,
+        "helped": false,
+        "ticket": false
+      },
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "accuse",
+          "to": "warning",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "warning",
+          "choice": "apologize",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 1,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 1,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 1,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        }
+      ]
+    },
+    "repeat_help": {
+      "status": "blocked",
+      "blocked_choice": "help",
+      "node": "dock",
+      "state": {
+        "coins": 3,
+        "trust": 2,
+        "clue": false,
+        "helped": true,
+        "ticket": false
+      },
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_dock",
+          "to": "dock",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "dock",
+          "choice": "help",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_dock",
+          "to": "dock",
+          "before": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        }
+      ]
+    },
+    "repeat_purchase": {
+      "status": "blocked",
+      "blocked_choice": "buy_pass",
+      "node": "gate",
+      "state": {
+        "coins": 0,
+        "trust": 1,
+        "clue": false,
+        "helped": false,
+        "ticket": true
+      },
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "buy_pass",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        }
+      ]
+    },
+    "missing_clue": {
+      "status": "blocked",
+      "blocked_choice": "rescue",
+      "node": "gate",
+      "state": {
+        "coins": 3,
+        "trust": 2,
+        "clue": false,
+        "helped": true,
+        "ticket": false
+      },
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_dock",
+          "to": "dock",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "dock",
+          "choice": "help",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        }
+      ]
+    },
+    "missing_trust": {
+      "status": "blocked",
+      "blocked_choice": "rescue",
+      "node": "gate",
+      "state": {
+        "coins": 3,
+        "trust": 1,
+        "clue": true,
+        "helped": true,
+        "ticket": false
+      },
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "accuse",
+          "to": "warning",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "warning",
+          "choice": "defiant",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_dock",
+          "to": "dock",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "dock",
+          "choice": "help",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_shed",
+          "to": "shed",
+          "before": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "shed",
+          "choice": "read_log",
+          "to": "log_read",
+          "before": {
+            "coins": 3,
+            "trust": 1,
+            "clue": false,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 1,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "log_read",
+          "choice": "log_back",
+          "to": "keeper",
+          "before": {
+            "coins": 3,
+            "trust": 1,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 1,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 3,
+            "trust": 1,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          },
+          "after": {
+            "coins": 3,
+            "trust": 1,
+            "clue": true,
+            "helped": true,
+            "ticket": false
+          }
+        }
+      ]
+    },
+    "leave_after_purchase": {
+      "status": "ended",
+      "ending": "return_to_town",
+      "node": "end_return",
+      "state": {
+        "coins": 0,
+        "trust": 1,
+        "clue": false,
+        "helped": false,
+        "ticket": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "buy_pass",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "gate_leave",
+          "to": "end_return",
+          "before": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        }
+      ]
+    },
+    "menu_return": {
+      "status": "ended",
+      "ending": "return_to_town",
+      "node": "end_return",
+      "state": {
+        "coins": 2,
+        "trust": 1,
+        "clue": false,
+        "helped": false,
+        "ticket": false
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_riverbank",
+          "to": "riverbank",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "riverbank",
+          "choice": "bank_back",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_shed",
+          "to": "shed",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "shed",
+          "choice": "shed_back",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "keeper_leave",
+          "to": "end_return",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        }
+      ]
+    },
+    "search_after_purchase": {
+      "status": "ended",
+      "ending": "joint_search",
+      "node": "end_rescue",
+      "state": {
+        "coins": 1,
+        "trust": 2,
+        "clue": true,
+        "helped": true,
+        "ticket": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "arrival",
+          "choice": "greet",
+          "to": "keeper",
+          "before": {
+            "coins": 2,
+            "trust": 0,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "buy_pass",
+          "to": "gate",
+          "before": {
+            "coins": 2,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": false
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "gate_back",
+          "to": "keeper",
+          "before": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_dock",
+          "to": "dock",
+          "before": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          },
+          "after": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          }
+        },
+        {
+          "node": "dock",
+          "choice": "help",
+          "to": "keeper",
+          "before": {
+            "coins": 0,
+            "trust": 1,
+            "clue": false,
+            "helped": false,
+            "ticket": true
+          },
+          "after": {
+            "coins": 1,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": true
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "visit_shed",
+          "to": "shed",
+          "before": {
+            "coins": 1,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": true
+          },
+          "after": {
+            "coins": 1,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": true
+          }
+        },
+        {
+          "node": "shed",
+          "choice": "read_log",
+          "to": "log_read",
+          "before": {
+            "coins": 1,
+            "trust": 2,
+            "clue": false,
+            "helped": true,
+            "ticket": true
+          },
+          "after": {
+            "coins": 1,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": true
+          }
+        },
+        {
+          "node": "log_read",
+          "choice": "log_back",
+          "to": "keeper",
+          "before": {
+            "coins": 1,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": true
+          },
+          "after": {
+            "coins": 1,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": true
+          }
+        },
+        {
+          "node": "keeper",
+          "choice": "go_gate",
+          "to": "gate",
+          "before": {
+            "coins": 1,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": true
+          },
+          "after": {
+            "coins": 1,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": true
+          }
+        },
+        {
+          "node": "gate",
+          "choice": "rescue",
+          "to": "end_rescue",
+          "before": {
+            "coins": 1,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": true
+          },
+          "after": {
+            "coins": 1,
+            "trust": 2,
+            "clue": true,
+            "helped": true,
+            "ticket": true
+          }
+        }
+      ]
+    }
+  }
+}

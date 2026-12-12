@@ -1,0 +1,458 @@
+{
+  "schema": "gameskill-dialogue-1",
+  "title": "雾城档案室",
+  "start": "intro",
+  "default_locale": "zh-CN",
+  "characters": {
+    "narrator": "旁白",
+    "keeper": "档案管理员",
+    "player": "来客（玩家选项）"
+  },
+  "variables": {
+    "credits": {
+      "type": "int",
+      "min": 0,
+      "max": 5,
+      "initial": 3
+    },
+    "credibility": {
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "initial": 0
+    },
+    "evidence": {
+      "type": "bool",
+      "initial": false
+    },
+    "assisted": {
+      "type": "bool",
+      "initial": false
+    },
+    "pass": {
+      "type": "bool",
+      "initial": false
+    }
+  },
+  "nodes": [
+    {
+      "id": "intro",
+      "speaker": "narrator",
+      "line": "intro.line",
+      "choices": [
+        {
+          "id": "greet",
+          "text": "greet.text",
+          "to": "keeper_menu",
+          "conditions": [],
+          "effects": [
+            {
+              "var": "credibility",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "challenge",
+          "text": "challenge.text",
+          "to": "dispute",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "intro_leave",
+          "text": "intro_leave.text",
+          "to": "end_leave",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dispute",
+      "speaker": "keeper",
+      "line": "dispute.line",
+      "choices": [
+        {
+          "id": "apologize",
+          "text": "apologize.text",
+          "to": "keeper_menu",
+          "conditions": [
+            {
+              "var": "credits",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "var": "credits",
+              "op": "add",
+              "value": -1
+            },
+            {
+              "var": "credibility",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "insist",
+          "text": "insist.text",
+          "to": "keeper_menu",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "keeper_menu",
+      "speaker": "keeper",
+      "line": "keeper_menu.line",
+      "choices": [
+        {
+          "id": "go_shelves",
+          "text": "go_shelves.text",
+          "to": "shelves",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "go_desk",
+          "text": "go_desk.text",
+          "to": "desk",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "go_counter",
+          "text": "go_counter.text",
+          "to": "counter",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "start_joint",
+          "text": "start_joint.text",
+          "to": "end_joint",
+          "conditions": [
+            {
+              "var": "evidence",
+              "op": "eq",
+              "value": true
+            },
+            {
+              "var": "assisted",
+              "op": "eq",
+              "value": true
+            },
+            {
+              "var": "credibility",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "start_read",
+          "text": "start_read.text",
+          "to": "end_archive",
+          "conditions": [
+            {
+              "var": "pass",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "menu_leave",
+          "text": "menu_leave.text",
+          "to": "end_leave",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "shelves",
+      "speaker": "narrator",
+      "line": "shelves.line",
+      "choices": [
+        {
+          "id": "investigate",
+          "text": "investigate.text",
+          "to": "findings",
+          "conditions": [
+            {
+              "var": "evidence",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "var": "evidence",
+              "op": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "shelves_back",
+          "text": "shelves_back.text",
+          "to": "keeper_menu",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "findings",
+      "speaker": "narrator",
+      "line": "findings.line",
+      "choices": [
+        {
+          "id": "findings_back",
+          "text": "findings_back.text",
+          "to": "keeper_menu",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "speaker": "narrator",
+      "line": "desk.line",
+      "choices": [
+        {
+          "id": "assist",
+          "text": "assist.text",
+          "to": "keeper_menu",
+          "conditions": [
+            {
+              "var": "assisted",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "var": "assisted",
+              "op": "set",
+              "value": true
+            },
+            {
+              "var": "credits",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "var": "credibility",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "desk_back",
+          "text": "desk_back.text",
+          "to": "keeper_menu",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "speaker": "keeper",
+      "line": "counter.line",
+      "choices": [
+        {
+          "id": "buy_pass",
+          "text": "buy_pass.text",
+          "to": "counter",
+          "conditions": [
+            {
+              "var": "credits",
+              "op": "gte",
+              "value": 3
+            },
+            {
+              "var": "pass",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "var": "credits",
+              "op": "add",
+              "value": -3
+            },
+            {
+              "var": "pass",
+              "op": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "counter_back",
+          "text": "counter_back.text",
+          "to": "keeper_menu",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "end_joint",
+      "speaker": "keeper",
+      "line": "end_joint.line",
+      "ending": "joint_review"
+    },
+    {
+      "id": "end_archive",
+      "speaker": "narrator",
+      "line": "end_archive.line",
+      "ending": "ordinary_reading"
+    },
+    {
+      "id": "end_leave",
+      "speaker": "narrator",
+      "line": "end_leave.line",
+      "ending": "leave_for_now"
+    }
+  ],
+  "locales": {
+    "zh-CN": {
+      "intro.line": "雾夜的市立档案室只剩一盏长明灯。管理员在柜台后核对登记册，其中一页纸边微微翘起，像是被重新装订过。你想调阅一份旧档案，也注意到了那页纸。",
+      "greet.text": "礼貌问候，说明今夜来意。",
+      "challenge.text": "直接开口质疑：那页记录是不是被人动过？",
+      "intro_leave.text": "深更半夜，改天再来。",
+      "dispute.line": "“疑心可以，出口要有据。”管理员把登记册合上一半，“先把话说干净，我们再谈调档的事。”",
+      "apologize.text": "承认话说重了，赔付1枚档案币作为失礼的补偿。",
+      "insist.text": "坚持质疑，但不道歉。",
+      "keeper_menu.line": "“普通阅档许可3枚档案币。联合核查还需要可追查的疑点和协助记录；已经整理或核对过，就不用重复做。”管理员放下笔，“你打算做什么？”",
+      "go_shelves.text": "去查证架，核对登记页与存根编号。",
+      "go_desk.text": "去整理桌，帮忙归置散乱的案卷。",
+      "go_counter.text": "到柜台前，处理阅档许可。",
+      "start_joint.text": "与管理员联名提交核查申请。",
+      "start_read.text": "出示已购的许可，开始普通阅档。",
+      "menu_leave.text": "今晚到此为止，离开档案室。",
+      "shelves.line": "查证架立在档案室深处，登记册的存根联锁在抽屉里。灯光够亮，回管理员面前的路也清楚。",
+      "investigate.text": "抽出存根联，逐项核对登记页编号。",
+      "shelves_back.text": "回到管理员面前。",
+      "findings.line": "你发现存根联与登记页的编号存在差异，页角还有新旧墨迹重叠。它们值得进一步核查，但是否源于重装、补记或其他改动，以及由谁造成，目前都未确认。",
+      "findings_back.text": "记下疑点，回到管理员面前。",
+      "desk.line": "整理桌边贴着案卷编号与归架规范。管理员将本次协助记录和帮工酬劳单列在册，是否已完成以记录为准。",
+      "assist.text": "帮着把案卷按编号归位，收下2枚档案币酬劳。",
+      "desk_back.text": "回到管理员面前。",
+      "counter.line": "“普通阅档许可3枚档案币，只管调档，不管查案。”管理员指着许可簿，“买了就登记在你名下，不退不转。”",
+      "buy_pass.text": "支付3枚档案币，购入阅档许可。",
+      "counter_back.text": "回到管理员面前。",
+      "end_joint.line": "“疑点有了记录，整理工作你也帮过了。”管理员取出联名申请表，与你并排签下名字，“先提交联合核查，是否真的发生改动、原因是什么，都还要查。这里不另收费；若已购普通阅档许可，票款不退，许可仍有效。”",
+      "end_archive.line": "管理员递给你要调的旧档案。你完成了普通阅档。登记页是否有改动的疑问并未因此得到解决；若想调查，仍需另行核查。",
+      "end_leave.line": "你推开档案室的门，雾气涌了进来。今晚的疑问留在灯下。已支付的补偿或许可费用不会自动退还；这件事，明天还能再来问。"
+    }
+  },
+  "scenarios": {
+    "joint_review": [
+      "greet",
+      "go_desk",
+      "assist",
+      "go_shelves",
+      "investigate",
+      "findings_back",
+      "start_joint"
+    ],
+    "ordinary_reading": [
+      "greet",
+      "go_counter",
+      "buy_pass",
+      "counter_back",
+      "start_read"
+    ],
+    "leave_immediately": [
+      "intro_leave"
+    ],
+    "apologize_then_insufficient": [
+      "challenge",
+      "apologize",
+      "go_counter",
+      "buy_pass"
+    ],
+    "repeat_assist": [
+      "greet",
+      "go_desk",
+      "assist",
+      "go_desk",
+      "assist"
+    ],
+    "repeat_purchase": [
+      "greet",
+      "go_counter",
+      "buy_pass",
+      "buy_pass"
+    ],
+    "missing_evidence": [
+      "greet",
+      "go_desk",
+      "assist",
+      "start_joint"
+    ],
+    "credibility_insufficient": [
+      "challenge",
+      "insist",
+      "go_desk",
+      "assist",
+      "go_shelves",
+      "investigate",
+      "findings_back",
+      "start_joint"
+    ],
+    "pass_then_joint": [
+      "greet",
+      "go_counter",
+      "buy_pass",
+      "counter_back",
+      "go_desk",
+      "assist",
+      "go_shelves",
+      "investigate",
+      "findings_back",
+      "start_joint"
+    ],
+    "pass_then_leave": [
+      "greet",
+      "go_counter",
+      "buy_pass",
+      "counter_back",
+      "menu_leave"
+    ],
+    "menu_loop_then_exit": [
+      "greet",
+      "go_shelves",
+      "shelves_back",
+      "go_desk",
+      "desk_back",
+      "menu_leave"
+    ],
+    "recover_after_apology": [
+      "challenge",
+      "apologize",
+      "go_desk",
+      "assist",
+      "go_counter",
+      "buy_pass",
+      "counter_back",
+      "start_read"
+    ]
+  }
+}

@@ -1,0 +1,1397 @@
+{
+  "method": "Bounded-state traversal and deterministic scenario walks; not engine or player playtests.",
+  "graph": {
+    "status": "complete",
+    "states_discovered": 137,
+    "reachable_endings": [
+      "joint_review",
+      "leave_for_now",
+      "ordinary_reading"
+    ],
+    "unreachable_endings": [],
+    "unreachable_nodes": [],
+    "choices_never_available": [],
+    "dead_end_states": [],
+    "effect_errors": [],
+    "all_states_have_some_ending": true,
+    "states_without_ending_count": 0,
+    "states_without_ending_sample": [],
+    "ending_witnesses": {
+      "leave_for_now": [
+        "intro_leave"
+      ],
+      "ordinary_reading": [
+        "greet",
+        "go_counter",
+        "buy_pass",
+        "counter_back",
+        "start_read"
+      ],
+      "joint_review": [
+        "greet",
+        "go_shelves",
+        "investigate",
+        "findings_back",
+        "go_desk",
+        "assist",
+        "start_joint"
+      ]
+    },
+    "scope": "Every reachable state has SOME ending path if true; intentional menu loops may still run forever."
+  },
+  "scenarios": {
+    "joint_review": {
+      "status": "ended",
+      "ending": "joint_review",
+      "node": "end_joint",
+      "state": {
+        "credits": 5,
+        "credibility": 2,
+        "evidence": true,
+        "assisted": true,
+        "pass": false
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "desk",
+          "choice": "assist",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_shelves",
+          "to": "shelves",
+          "before": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "shelves",
+          "choice": "investigate",
+          "to": "findings",
+          "before": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "findings",
+          "choice": "findings_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "start_joint",
+          "to": "end_joint",
+          "before": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          }
+        }
+      ]
+    },
+    "ordinary_reading": {
+      "status": "ended",
+      "ending": "ordinary_reading",
+      "node": "end_archive",
+      "state": {
+        "credits": 0,
+        "credibility": 1,
+        "evidence": false,
+        "assisted": false,
+        "pass": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_counter",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "buy_pass",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "counter_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "start_read",
+          "to": "end_archive",
+          "before": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        }
+      ]
+    },
+    "leave_immediately": {
+      "status": "ended",
+      "ending": "leave_for_now",
+      "node": "end_leave",
+      "state": {
+        "credits": 3,
+        "credibility": 0,
+        "evidence": false,
+        "assisted": false,
+        "pass": false
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "intro_leave",
+          "to": "end_leave",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        }
+      ]
+    },
+    "apologize_then_insufficient": {
+      "status": "blocked",
+      "blocked_choice": "buy_pass",
+      "node": "counter",
+      "state": {
+        "credits": 2,
+        "credibility": 1,
+        "evidence": false,
+        "assisted": false,
+        "pass": false
+      },
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "challenge",
+          "to": "dispute",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "dispute",
+          "choice": "apologize",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_counter",
+          "to": "counter",
+          "before": {
+            "credits": 2,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        }
+      ]
+    },
+    "repeat_assist": {
+      "status": "blocked",
+      "blocked_choice": "assist",
+      "node": "desk",
+      "state": {
+        "credits": 5,
+        "credibility": 2,
+        "evidence": false,
+        "assisted": true,
+        "pass": false
+      },
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "desk",
+          "choice": "assist",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        }
+      ]
+    },
+    "repeat_purchase": {
+      "status": "blocked",
+      "blocked_choice": "buy_pass",
+      "node": "counter",
+      "state": {
+        "credits": 0,
+        "credibility": 1,
+        "evidence": false,
+        "assisted": false,
+        "pass": true
+      },
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_counter",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "buy_pass",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        }
+      ]
+    },
+    "missing_evidence": {
+      "status": "blocked",
+      "blocked_choice": "start_joint",
+      "node": "keeper_menu",
+      "state": {
+        "credits": 5,
+        "credibility": 2,
+        "evidence": false,
+        "assisted": true,
+        "pass": false
+      },
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "desk",
+          "choice": "assist",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        }
+      ]
+    },
+    "credibility_insufficient": {
+      "status": "blocked",
+      "blocked_choice": "start_joint",
+      "node": "keeper_menu",
+      "state": {
+        "credits": 5,
+        "credibility": 1,
+        "evidence": true,
+        "assisted": true,
+        "pass": false
+      },
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "challenge",
+          "to": "dispute",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "dispute",
+          "choice": "insist",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "desk",
+          "choice": "assist",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_shelves",
+          "to": "shelves",
+          "before": {
+            "credits": 5,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "shelves",
+          "choice": "investigate",
+          "to": "findings",
+          "before": {
+            "credits": 5,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 1,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "findings",
+          "choice": "findings_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 5,
+            "credibility": 1,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 5,
+            "credibility": 1,
+            "evidence": true,
+            "assisted": true,
+            "pass": false
+          }
+        }
+      ]
+    },
+    "pass_then_joint": {
+      "status": "ended",
+      "ending": "joint_review",
+      "node": "end_joint",
+      "state": {
+        "credits": 2,
+        "credibility": 2,
+        "evidence": true,
+        "assisted": true,
+        "pass": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_counter",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "buy_pass",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "counter_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        },
+        {
+          "node": "desk",
+          "choice": "assist",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_shelves",
+          "to": "shelves",
+          "before": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          }
+        },
+        {
+          "node": "shelves",
+          "choice": "investigate",
+          "to": "findings",
+          "before": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": true
+          }
+        },
+        {
+          "node": "findings",
+          "choice": "findings_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": true
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": true
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "start_joint",
+          "to": "end_joint",
+          "before": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": true
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 2,
+            "evidence": true,
+            "assisted": true,
+            "pass": true
+          }
+        }
+      ]
+    },
+    "pass_then_leave": {
+      "status": "ended",
+      "ending": "leave_for_now",
+      "node": "end_leave",
+      "state": {
+        "credits": 0,
+        "credibility": 1,
+        "evidence": false,
+        "assisted": false,
+        "pass": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_counter",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "buy_pass",
+          "to": "counter",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "counter_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "menu_leave",
+          "to": "end_leave",
+          "before": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          },
+          "after": {
+            "credits": 0,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": true
+          }
+        }
+      ]
+    },
+    "menu_loop_then_exit": {
+      "status": "ended",
+      "ending": "leave_for_now",
+      "node": "end_leave",
+      "state": {
+        "credits": 3,
+        "credibility": 1,
+        "evidence": false,
+        "assisted": false,
+        "pass": false
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "greet",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_shelves",
+          "to": "shelves",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "shelves",
+          "choice": "shelves_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "desk",
+          "choice": "desk_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "menu_leave",
+          "to": "end_leave",
+          "before": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        }
+      ]
+    },
+    "recover_after_apology": {
+      "status": "ended",
+      "ending": "ordinary_reading",
+      "node": "end_archive",
+      "state": {
+        "credits": 1,
+        "credibility": 2,
+        "evidence": false,
+        "assisted": true,
+        "pass": true
+      },
+      "unused_choices": 0,
+      "trace": [
+        {
+          "node": "intro",
+          "choice": "challenge",
+          "to": "dispute",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "dispute",
+          "choice": "apologize",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 3,
+            "credibility": 0,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_desk",
+          "to": "desk",
+          "before": {
+            "credits": 2,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 2,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          }
+        },
+        {
+          "node": "desk",
+          "choice": "assist",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 2,
+            "credibility": 1,
+            "evidence": false,
+            "assisted": false,
+            "pass": false
+          },
+          "after": {
+            "credits": 4,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "go_counter",
+          "to": "counter",
+          "before": {
+            "credits": 4,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 4,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "buy_pass",
+          "to": "counter",
+          "before": {
+            "credits": 4,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": false
+          },
+          "after": {
+            "credits": 1,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          }
+        },
+        {
+          "node": "counter",
+          "choice": "counter_back",
+          "to": "keeper_menu",
+          "before": {
+            "credits": 1,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          },
+          "after": {
+            "credits": 1,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          }
+        },
+        {
+          "node": "keeper_menu",
+          "choice": "start_read",
+          "to": "end_archive",
+          "before": {
+            "credits": 1,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          },
+          "after": {
+            "credits": 1,
+            "credibility": 2,
+            "evidence": false,
+            "assisted": true,
+            "pass": true
+          }
+        }
+      ]
+    }
+  }
+}

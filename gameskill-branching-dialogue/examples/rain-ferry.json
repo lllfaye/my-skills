@@ -1,0 +1,507 @@
+{
+  "schema": "gameskill-dialogue-1",
+  "title": "雨夜渡口",
+  "start": "arrival",
+  "default_locale": "zh-CN",
+  "characters": {
+    "narrator": "旁白",
+    "ferryman": "船夫",
+    "player": "旅人（玩家选项）"
+  },
+  "variables": {
+    "coins": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "initial": 2
+    },
+    "trust": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "initial": 0
+    },
+    "clue": {
+      "type": "bool",
+      "initial": false
+    },
+    "helped": {
+      "type": "bool",
+      "initial": false
+    },
+    "ticket": {
+      "type": "bool",
+      "initial": false
+    }
+  },
+  "nodes": [
+    {
+      "id": "arrival",
+      "speaker": "narrator",
+      "line": "arrival.line",
+      "choices": [
+        {
+          "id": "greet",
+          "text": "greet.text",
+          "to": "keeper",
+          "conditions": [],
+          "effects": [
+            {
+              "var": "trust",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "accuse",
+          "text": "accuse.text",
+          "to": "warning",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "arrival_leave",
+          "text": "arrival_leave.text",
+          "to": "end_return",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "warning",
+      "speaker": "ferryman",
+      "line": "warning.line",
+      "choices": [
+        {
+          "id": "apologize",
+          "text": "apologize.text",
+          "to": "keeper",
+          "conditions": [
+            {
+              "var": "coins",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "var": "coins",
+              "op": "add",
+              "value": -1
+            },
+            {
+              "var": "trust",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "defiant",
+          "text": "defiant.text",
+          "to": "keeper",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "warning_leave",
+          "text": "warning_leave.text",
+          "to": "end_return",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "keeper",
+      "speaker": "ferryman",
+      "line": "keeper.line",
+      "choices": [
+        {
+          "id": "visit_dock",
+          "text": "visit_dock.text",
+          "to": "dock",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "visit_shed",
+          "text": "visit_shed.text",
+          "to": "shed",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "visit_riverbank",
+          "text": "visit_riverbank.text",
+          "to": "riverbank",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "go_gate",
+          "text": "go_gate.text",
+          "to": "gate",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "keeper_leave",
+          "text": "keeper_leave.text",
+          "to": "end_return",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "speaker": "ferryman",
+      "line": "dock.line",
+      "choices": [
+        {
+          "id": "help",
+          "text": "help.text",
+          "to": "keeper",
+          "conditions": [
+            {
+              "var": "helped",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "var": "helped",
+              "op": "set",
+              "value": true
+            },
+            {
+              "var": "coins",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "var": "trust",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "dock_back",
+          "text": "dock_back.text",
+          "to": "keeper",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "shed",
+      "speaker": "narrator",
+      "line": "shed.line",
+      "choices": [
+        {
+          "id": "read_log",
+          "text": "read_log.text",
+          "to": "log_read",
+          "conditions": [
+            {
+              "var": "clue",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "var": "clue",
+              "op": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "shed_back",
+          "text": "shed_back.text",
+          "to": "keeper",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "log_read",
+      "speaker": "narrator",
+      "line": "log_read.line",
+      "choices": [
+        {
+          "id": "log_back",
+          "text": "log_back.text",
+          "to": "keeper",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "riverbank",
+      "speaker": "narrator",
+      "line": "riverbank.line",
+      "choices": [
+        {
+          "id": "bank_back",
+          "text": "bank_back.text",
+          "to": "keeper",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "bank_leave",
+          "text": "bank_leave.text",
+          "to": "end_return",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "speaker": "ferryman",
+      "line": "gate.line",
+      "choices": [
+        {
+          "id": "rescue",
+          "text": "rescue.text",
+          "to": "end_rescue",
+          "conditions": [
+            {
+              "var": "clue",
+              "op": "eq",
+              "value": true
+            },
+            {
+              "var": "helped",
+              "op": "eq",
+              "value": true
+            },
+            {
+              "var": "trust",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "buy_pass",
+          "text": "buy_pass.text",
+          "to": "gate",
+          "conditions": [
+            {
+              "var": "coins",
+              "op": "gte",
+              "value": 2
+            },
+            {
+              "var": "ticket",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "var": "coins",
+              "op": "add",
+              "value": -2
+            },
+            {
+              "var": "ticket",
+              "op": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "cross",
+          "text": "cross.text",
+          "to": "end_cross",
+          "conditions": [
+            {
+              "var": "ticket",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "gate_back",
+          "text": "gate_back.text",
+          "to": "keeper",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "gate_leave",
+          "text": "gate_leave.text",
+          "to": "end_return",
+          "conditions": [],
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "end_rescue",
+      "speaker": "ferryman",
+      "line": "end_rescue.line",
+      "ending": "joint_search"
+    },
+    {
+      "id": "end_cross",
+      "speaker": "narrator",
+      "line": "end_cross.line",
+      "ending": "ordinary_crossing"
+    },
+    {
+      "id": "end_return",
+      "speaker": "narrator",
+      "line": "end_return.line",
+      "ending": "return_to_town"
+    }
+  ],
+  "locales": {
+    "zh-CN": {
+      "greet.text": "先扶住灯桩，问一声今晚还能过河吗。",
+      "accuse.text": "指着告示质问：有人没回来，你还照常开船？",
+      "arrival_leave.text": "水势太急，今晚先退回镇里。",
+      "arrival.line": "雨把渡口的木牌敲得作响。最后一班船还没解缆，船夫正把一只歪斜的灯挂回桩上。你想去对岸，也看见岸边贴着一张寻人告示。",
+      "apologize.text": "承认话说重了，赔一枚铜钱补破灯罩。",
+      "defiant.text": "不道歉，但愿意先听清渡口的规矩。",
+      "warning_leave.text": "今晚不再争执，回镇里。",
+      "warning.line": "“你可以怀疑我。”船夫把灯拧正，“但别把我没做过的事当成答案。要查就查，要过河就按规矩来。”",
+      "visit_dock.text": "去码头看看有什么能帮忙。",
+      "visit_shed.text": "去旧棚查看留下的东西。",
+      "visit_riverbank.text": "先看一眼河水和系船的位置。",
+      "go_gate.text": "回到船边，决定是否过河或提议搜救。",
+      "keeper_leave.text": "先回镇里，暂时结束今晚的交谈。",
+      "keeper.line": "“普通船票两枚铜钱。”船夫望向上游，“告示上的事我还在查，天黑后一个人顾不过来。你要做什么，先说清楚。”",
+      "help.text": "帮他固定跳板，收下一枚帮工钱。",
+      "dock_back.text": "回到灯下。",
+      "dock.line": "灯下有一块通往渡船的跳板。钉桩与绳索由船夫负责，他把帮工的报酬单独装在小袋里。",
+      "read_log.text": "翻开日志，查看最后一页。",
+      "shed_back.text": "暂时不看，回去找船夫。",
+      "shed.line": "旧棚的航行日志放在干燥的木箱上。棚门朝着渡口，灯光照得到返回的小路。",
+      "bank_back.text": "记住水势，回到灯下。",
+      "bank_leave.text": "不冒险，回镇里。",
+      "riverbank.line": "河面比岸上看起来更急。普通渡船横向过河；若要沿岸搜寻，需要熟悉系船点的人和稳固的跳板。这里没有新的日志线索。",
+      "rescue.text": "拿出日志线索，提议和船夫一起沿岸搜救。",
+      "buy_pass.text": "花两枚铜钱买一张普通船票。",
+      "cross.text": "出示已买的船票，乘船去对岸。",
+      "gate_back.text": "还没决定，先回灯下。",
+      "gate_leave.text": "暂时结束今晚的行动，回镇里。",
+      "gate.line": "“买票只是普通渡河。若要一起找人，我需要能定位的线索，也需要一个肯搭把手、说话算数的人。”他把决定留给你。",
+      "end_rescue.line": "“跳板是你帮我固定的，日志也给了我们方向。”船夫提起灯，“联合搜救不另收费；若你已买普通船票，票款不退，也不影响这次沿岸行动。”你们带灯出发。搜救已开始，失踪者尚未找到。",
+      "end_cross.line": "船夫收看你的船票，撑船驶向对岸。你完成了普通渡河；告示上的失踪事件没有因此解决。",
+      "end_return.line": "你退回镇里，把未完成的事留待天亮。已付的灯罩补偿或船票钱不自动退还；这不是调查成功的结局。",
+      "log_read.line": "末页记着：失踪者曾往上游旧系船点走去。你现在有了可向船夫说明的具体方向；这仍只是线索，不是已经找到人。",
+      "log_back.text": "带着这条线索回到灯下。"
+    }
+  },
+  "scenarios": {
+    "joint_search": [
+      "greet",
+      "visit_dock",
+      "help",
+      "visit_shed",
+      "read_log",
+      "log_back",
+      "go_gate",
+      "rescue"
+    ],
+    "ordinary_crossing": [
+      "greet",
+      "go_gate",
+      "buy_pass",
+      "cross"
+    ],
+    "return_immediately": [
+      "arrival_leave"
+    ],
+    "rude_but_paid": [
+      "accuse",
+      "defiant",
+      "visit_dock",
+      "help",
+      "go_gate",
+      "buy_pass",
+      "cross"
+    ],
+    "insufficient_coins": [
+      "accuse",
+      "apologize",
+      "go_gate",
+      "buy_pass"
+    ],
+    "repeat_help": [
+      "greet",
+      "visit_dock",
+      "help",
+      "visit_dock",
+      "help"
+    ],
+    "repeat_purchase": [
+      "greet",
+      "go_gate",
+      "buy_pass",
+      "buy_pass"
+    ],
+    "missing_clue": [
+      "greet",
+      "visit_dock",
+      "help",
+      "go_gate",
+      "rescue"
+    ],
+    "missing_trust": [
+      "accuse",
+      "defiant",
+      "visit_dock",
+      "help",
+      "visit_shed",
+      "read_log",
+      "log_back",
+      "go_gate",
+      "rescue"
+    ],
+    "leave_after_purchase": [
+      "greet",
+      "go_gate",
+      "buy_pass",
+      "gate_leave"
+    ],
+    "menu_return": [
+      "greet",
+      "visit_riverbank",
+      "bank_back",
+      "visit_shed",
+      "shed_back",
+      "keeper_leave"
+    ],
+    "search_after_purchase": [
+      "greet",
+      "go_gate",
+      "buy_pass",
+      "gate_back",
+      "visit_dock",
+      "help",
+      "visit_shed",
+      "read_log",
+      "log_back",
+      "go_gate",
+      "rescue"
+    ]
+  }
+}

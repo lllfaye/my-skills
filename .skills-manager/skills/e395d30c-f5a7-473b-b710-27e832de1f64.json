@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "e395d30c-f5a7-473b-b710-27e832de1f64",
+  "path": "interactive-script-adaptor",
+  "path_key": "interactive-script-adaptor",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

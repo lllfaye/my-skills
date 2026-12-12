@@ -1,0 +1,22 @@
+flowchart LR
+  A[到达 arrival] -->|打招呼| K[灯下 keeper]
+  A -->|质问| W[争执 warning]
+  A --> R[回镇 end_return]
+  W -->|道歉赔钱 或不道歉| K
+  W --> R
+  K --> D[码头 dock]
+  K --> S[旧棚 shed]
+  K --> B[河岸 riverbank]
+  K --> G[船边 gate]
+  K --> R
+  D -->|一次性帮工 或返回| K
+  S -->|读日志| L[日志发现 log_read]
+  L -->|返回| K
+  S -->|暂不查看| K
+  B --> K
+  B --> R
+  G -->|买票一次| G
+  G -->|返回灯下| K
+  G -->|线索 帮工 信任满足| J[联合搜救 end_rescue]
+  G -->|已有船票| C[普通渡河 end_cross]
+  G --> R

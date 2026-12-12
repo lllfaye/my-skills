@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "4a5caf55-9eff-4a80-8a6f-a2d7158c1801",
+  "path": "narrative-writing-coach",
+  "path_key": "narrative-writing-coach",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
