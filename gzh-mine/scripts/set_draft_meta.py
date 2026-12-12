@@ -80,7 +80,7 @@ def js(code, timeout=60):
         raise Abort((p.stderr or p.stdout).strip()[:300])
     out = p.stdout.strip()
     # eval 的输出是 JSON 字符串字面量，解一层
-    if out.startswith('"') and out.endswith('"'):
+    if (out.startswith('"') and out.endswith('"')) or (out.startswith('[') and out.endswith(']')):
         try:
             return json.loads(out)
         except json.JSONDecodeError:
