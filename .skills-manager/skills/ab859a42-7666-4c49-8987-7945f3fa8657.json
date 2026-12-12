@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "ab859a42-7666-4c49-8987-7945f3fa8657",
+  "path": "theme-factory",
+  "path_key": "theme-factory",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "anthropics/skills/theme-factory",
+    "subpath": "skills/theme-factory",
+    "branch": null
+  }
+}
