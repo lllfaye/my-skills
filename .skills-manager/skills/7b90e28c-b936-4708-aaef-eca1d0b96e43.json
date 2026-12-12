@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "7b90e28c-b936-4708-aaef-eca1d0b96e43",
+  "path": "worldbuilding",
+  "path_key": "worldbuilding",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "danjdewhurst/story-skills/worldbuilding",
+    "subpath": "skills/worldbuilding",
+    "branch": null
+  }
+}

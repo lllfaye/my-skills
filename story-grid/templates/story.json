@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "title": "示例 · 八回合迷你局",
+    "turn_label": "第 N 月",
+    "note": "8 回合、3 条线程、3 个结局。复制成你的 story.json 后逐字段替换即可。"
+  },
+  "stats": {
+    "money":     { "label": "现银", "start": 10, "min": 0, "max": null },
+    "fame":      { "label": "名声", "start": 0,  "min": 0, "max": 450 },
+    "hp":        { "label": "体质", "start": 80, "min": 0, "max": 100 },
+    "suspicion": { "label": "疑心", "start": 0,  "min": 0, "max": 100 }
+  },
+  "threads": [
+    { "id": "main", "name": "主线 · 撑住这个家" },
+    { "id": "bro",  "name": "情义线 · 小叔子林清晏" },
+    { "id": "dark", "name": "暗线 · 那封没有署名的信" }
+  ],
+  "nodes": [
+    {
+      "id": "n1", "turn": 1, "stage": "乡村篇", "threads": ["main"],
+      "text": "头七刚过，堂屋里还留着纸灰的味道。十两体己钱压在箱底，小叔子在灯下抄书，笔尖抖。",
+      "choices": [
+        { "label": "把钱拿出来，先撑过这个冬天", "to": "n2a", "effects": { "money": -3, "bro": 2 }, "threads": ["bro"] },
+        { "label": "把钱藏好，去打听那封信是谁送来的", "to": "n2b", "effects": { "suspicion": 4 }, "sets": ["asked_around"] }
+      ]
+    },
+    {
+      "id": "n2a", "turn": 2, "stage": "乡村篇", "threads": ["main", "bro"],
+      "text": "米缸见了底，他却把新裁的纸让给你包药。你第一次觉得，这孩子心里有数。",
+      "effects": { "hp": 2 },
+      "choices": [
+        { "label": "教他记账", "to": "n3a", "effects": { "fame": 3, "bro": 1 } },
+        { "label": "让他专心读书，账你自己扛", "to": "n3a", "effects": { "hp": -4, "bro": 3 } }
+      ]
+    },
+    {
+      "id": "n2b", "turn": 2, "stage": "乡村篇", "threads": ["main", "dark"],
+      "text": "井台边洗衣的妇人们一见你就闭了嘴。只有个老婆子低声说：那信上的印，是府城来的。",
+      "effects": { "suspicion": 6 },
+      "choices": [
+        { "label": "追问下去", "to": "n3b", "effects": { "suspicion": 12 }, "sets": ["has_letter"] },
+        { "label": "把话咽回去", "to": "n3b", "effects": { "hp": -2 } }
+      ]
+    },
+    {
+      "id": "n3a", "turn": 3, "stage": "乡村篇", "threads": ["main", "bro"],
+      "text": "他算盘打得比你想的快。只是村里的私塾先生开始旁敲侧击问你家的底细。",
+      "effects": { "fame": 5 },
+      "choices": [
+        { "label": "送他去府城应试", "to": "n4a", "effects": { "money": -8, "fame": 20, "bro": 4 } },
+        { "label": "留在身边，先顾眼前", "to": "n4a", "effects": { "bro": -2, "money": 2 } }
+      ]
+    },
+    {
+      "id": "n3b", "turn": 3, "stage": "乡村篇", "threads": ["main", "dark"],
+      "text": "信纸背面有一行小字：三年之内，勿问来处。落款处的印，你认得——是亡夫的私印。",
+      "effects": { "suspicion": 8 },
+      "choices": [
+        { "label": "照着信上说的做", "to": "n4b", "effects": { "hp": -3 } },
+        { "label": "去府城查这个印", "to": "n4b", "effects": { "suspicion": 20, "fame": 8 }, "sets": ["went_to_city"] }
+      ]
+    },
+    {
+      "id": "n4a", "turn": 4, "stage": "府城篇", "threads": ["main", "bro"],
+      "text": "府城的宅子小得转不开身，但门前的石板是干净的。他寄回来的信一封比一封短。",
+      "effects": { "money": 6 },
+      "choices": [
+        { "label": "开一间绣坊撑住家业", "to": "n5a", "effects": { "money": -5, "fame": 15 } },
+        { "label": "接零活，攒着不冒险", "to": "n5a", "effects": { "money": 3, "hp": -3 } }
+      ]
+    },
+    {
+      "id": "n4b", "turn": 4, "stage": "府城篇", "threads": ["main", "dark"],
+      "text": "印的主人还活着。他在府城开着一间药铺，见你时手一抖，药戥子掉在地上。",
+      "effects": { "suspicion": 10 },
+      "choices": [
+        { "label": "当面问他", "to": "n5b", "effects": { "suspicion": 15 }, "sets": ["met_doctor"] },
+        { "label": "装作走错门", "to": "n5b", "effects": { "hp": -2 } }
+      ]
+    },
+    {
+      "id": "n5a", "turn": 5, "stage": "府城篇", "threads": ["main", "bro"], "trigger": ["e_fail"],
+      "text": "绣坊的招牌挂出去第三个月，来了第一笔大单——有人要给新妇绣嫁衣。",
+      "effects": { "money": 12, "fame": 25 },
+      "choices": [
+        { "label": "接单", "to": "n6", "effects": { "money": 20, "hp": -6 } },
+        { "label": "推掉，先查清那封信", "to": "n6", "effects": { "suspicion": 8 } }
+      ]
+    },
+    {
+      "id": "n5b", "turn": 5, "stage": "府城篇", "threads": ["main", "dark"], "trigger": ["e_fail"],
+      "text": "药铺后堂点着一盏油灯。他说：你丈夫欠的不是钱，是一条命。",
+      "effects": { "suspicion": 12 },
+      "choices": [
+        { "label": "把这句问到底", "to": "n6", "effects": { "suspicion": 25 }, "sets": ["knows_truth"] },
+        { "label": "捂住耳朵", "to": "n6", "effects": { "hp": -8 } }
+      ]
+    },
+    {
+      "id": "n6", "turn": 6, "stage": "府城篇", "threads": ["main", "bro", "dark"], "trigger": ["e_fail"],
+      "text": "两条线在这里碰上了：那封没署名的信，是他替你丈夫收的最后一笔诊金。",
+      "requires_note": "汇合节点。玩家之前怎么走，到这里都合流。",
+      "choices": [
+        { "label": "把这件事告诉林清晏", "to": "n7", "effects": { "bro": 5, "suspicion": 6 }, "requires": { "flags": ["has_letter"] } },
+        { "label": "瞒着他，自己了断", "to": "n7", "effects": { "suspicion": 20, "hp": -4 } },
+        { "label": "什么都不做", "to": "n7", "effects": { "hp": -2 } }
+      ]
+    },
+    {
+      "id": "n7", "turn": 7, "stage": "府城篇", "threads": ["main", "bro", "dark"], "trigger": ["e_fail"],
+      "text": "腊月的风从门缝里钻进来。桌上摆着两样东西：去府城的路引，和祖母留下的那支银钗。",
+      "choices": [
+        { "label": "拿路引", "to": "n8a", "effects": { "money": 5 } },
+        { "label": "拿银钗", "to": "n8b", "effects": { "fame": 10 } }
+      ]
+    },
+    {
+      "id": "n8a", "turn": 8, "stage": "府城篇", "threads": ["main", "bro", "dark"],
+      "text": "十年后你站在府城的城楼上，身边站着已经做了官的他。那封信，你终于读懂了。",
+      "ending": "e_true"
+    },
+    {
+      "id": "n8b", "turn": 8, "stage": "府城篇", "threads": ["main", "bro"],
+      "text": "你把银钗插回发间，关了绣坊的门。这一世没翻身，但也没丢下谁。",
+      "ending": "e_short"
+    }
+  ],
+  "endings": [
+    { "id": "e_true", "title": "圆满结局 · 城楼上的风", "kind": "good", "priority": 10,
+      "when": { "flags": [] }, "pays_off": ["main", "bro", "dark"] },
+    { "id": "e_short", "title": "短结局 · 银钗", "kind": "short", "priority": 5,
+      "when": {}, "pays_off": ["main", "bro"] },
+    { "id": "e_fail", "title": "失败结局 · 浸猪笼", "kind": "fail", "priority": 20,
+      "when": { "stats": { "suspicion": { "min": 60 } } },
+      "pays_off": ["dark"] }
+  ]
+}

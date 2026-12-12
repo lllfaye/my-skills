@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "53f84663-1b37-4a9c-bb75-8bd1f28789cc",
+  "path": "story-grid",
+  "path_key": "story-grid",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

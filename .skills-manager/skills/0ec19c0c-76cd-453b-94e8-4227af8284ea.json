@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "0ec19c0c-76cd-453b-94e8-4227af8284ea",
+  "path": "interactive-fiction",
+  "path_key": "interactive-fiction",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "jwynia/agent-skills/interactive-fiction",
+    "subpath": "skills/creative/fiction/application/interactive-fiction",
+    "branch": null
+  }
+}
