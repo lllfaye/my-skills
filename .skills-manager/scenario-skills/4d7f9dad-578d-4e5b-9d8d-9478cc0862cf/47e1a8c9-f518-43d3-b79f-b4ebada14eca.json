@@ -4,8 +4,8 @@
   "skill_id": "47e1a8c9-f518-43d3-b79f-b4ebada14eca",
   "sort_order": 15,
   "tools": {
-    "codebuddy": true,
-    "codex": true,
-    "workbuddy": true
+    "codebuddy": false,
+    "codex": false,
+    "workbuddy": false
   }
 }
