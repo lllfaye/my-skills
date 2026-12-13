@@ -326,6 +326,17 @@ python3 scripts/cover_check.py --dir ~/Documents/Obsidian/微信公众号/附件
 > **换封面不许删稿重建。** 删稿会连带丢作者/原创/合集/互链，重建要全部补回（D24 就踩过一遍）。
 > 链路已固化在 `scripts/swap_cover.py`：空封面走 `set_cover`，
 > 已有封面走 `open_swap_menu` + `set_cover` 的选图后半段。
+>
+> **两个"假成功"坑，换封面必查（2026-12-13 D26–D28 连翻三次车）：**
+> 1. **"回读 URL 变了" ≠ 换成了目标图**。上传后素材库列表重绘，选图落空时裁剪预览仍可能给出
+>    一个变化的临时 URL，脚本据此判成功、保存后封面还是旧的。**必须按素材库图片 URL 指纹校验**：
+>    选中后回读 `.weui-desktop-img-picker__item.selected` 里 `.weui-desktop-img-picker__img-thumb`
+>    的 background-image，确认含目标图的 CDN 指纹；进「编辑封面」后再核对裁剪 `<img>.src` 同指纹；
+>    两步都对才点确认。弹窗标题先出、图片列表异步加载，选图前要等条目 ≥5 个再选。
+> 2. **保存必须 JS 直点** `document.querySelector('#js_submit button').click()`。
+>    `set_draft_meta.py` 的 `save_draft()` 用 agent-browser click 会静默失败——脚本打印「已保存」、
+>    后端 cover 却纹丝不动。**信后端不信日志**：换完立刻用 list_card 拉 cover URL、`curl` 下载、
+>    看图上的字，逐篇核对，这一步不能省。
 
 ## 五、HTML 规范
 

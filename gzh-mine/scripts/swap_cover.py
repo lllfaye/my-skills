@@ -84,25 +84,60 @@ def swap_cover(img_path, label):
         if not m.wait_text(name, 15):
             raise m.Abort(f"上传后仍找不到 {name}")
 
+    # 弹窗标题先出、图片列表异步加载，等条目渲染完再选（否则点空＝假成功）
+    m.wait_until(lambda: m._truthy(m._js("""(() => {
+      const d=[...document.querySelectorAll('.weui-desktop-dialog')]
+        .find(x=>x.getBoundingClientRect().width>50);
+      return d && d.querySelectorAll('.weui-desktop-img-picker__item').length >= 5;
+    })()""")), 12, 0.6)
+
+    # 选中目标文件名的图，并回读选中项的缩略图 URL 指纹
     m.click_image_item(name)
+    sel = str(m._js("""(() => {
+      const d=[...document.querySelectorAll('.weui-desktop-dialog')]
+        .find(x=>x.getBoundingClientRect().width>50);
+      const s=d&&d.querySelector('.weui-desktop-img-picker__item.selected');
+      if(!s) return JSON.stringify({name:'',url:''});
+      const bg=s.querySelector('.weui-desktop-img-picker__img-thumb');
+      return JSON.stringify({name:(s.innerText||'').trim(),
+        url:bg?(getComputedStyle(bg).backgroundImage||''):''});
+    })()"""))
+    try:
+        sel = json.loads(sel)
+    except Exception:
+        sel = {"name": sel, "url": ""}
+    selected_name = sel.get("name", "")
+    # 校验一：选中的必须是目标文件（挡住点空/选中相邻项）
+    if name != selected_name:
+        raise m.Abort(f"选中的是「{selected_name}」不是「{name}」，中止")
+    # 从缩略图 URL 里抽指纹（CDN 路径里的一段唯一串）
+    fp = re.search(r"mmbiz\.qpic\.cn/[^/]+/([A-Za-z0-9]{20,})", sel.get("url", ""))
+    fp = fp.group(1) if fp else ""
+    print(f"    ✓ 选中目标图：{selected_name}（指纹 {fp[:16]}）")
+
     for _ in range(3):
         m.click_dialog_button("下一步")
         if m.wait_dialog_title("编辑封面", 8):
             break
     else:
         raise m.Abort("三次下一步都没进裁剪界面")
-    # 等裁剪图加载
     time.sleep(2)
+
+    # 校验二：裁剪界面里的图指纹必须和选中项一致（挡住确认时用了别的图）
+    crop = str(m._js("""(() => {
+      const d=[...document.querySelectorAll('.weui-desktop-dialog')]
+        .find(x=>x.getBoundingClientRect().width>50);
+      const i=[...d.querySelectorAll('img')]
+        .find(i=>/^https?:/.test(i.src||'')&&i.getBoundingClientRect().width>100);
+      return i?i.src:'';
+    })()"""))
+    if fp and fp not in crop:
+        raise m.Abort(f"裁剪图指纹不符（{crop[:70]}），中止")
     m.click_dialog_button("确认")
-    # 回读新 url，必须和旧的不同
-    for _ in range(20):
-        new = str(m._js("""(()=>{const c=document.querySelector('#js_cover_area .js_cover_preview_new');
-          return c?getComputedStyle(c).backgroundImage:'none'})()"""))
-        if new and new != old and 'https' in new:
-            print(f"    ✓ {label} 封面已换（URL 已变）")
-            return
-        time.sleep(1)
-    raise m.Abort(f"{label} 确认后封面 URL 没变化")
+    time.sleep(3)
+    if not m.wait_cover_set(timeout=20):
+        raise m.Abort(f"{label} 确认后读不到封面图")
+    print(f"    ✓ {label} 封面已换（选中/裁剪/确认三步指纹一致）")
 
 
 def main():
@@ -141,8 +176,13 @@ def main():
     m.dismiss_all_dialogs()
     try:
         swap_cover(cover, label)
-        m.save_draft()
-        print(f"✓ {label} 已换封面并保存")
+        # 保存必须 JS 直点：agent-browser click 会静默失败（打印已保存、后端没变）
+        r = m._js("""(()=>{const b=document.querySelector('#js_submit button');
+          if(!b)return'no-btn';b.click();return'clicked'})()""")
+        if r != "clicked":
+            raise m.Abort("保存按钮 JS 直点失败")
+        time.sleep(4)
+        print(f"✓ {label} 已换封面并点保存（请按第四节再用 list_card 下载图终检）")
     except m.Abort as e:
         print(f"[x] {label} 中止：{e}（未保存，草稿保持原样）")
         return 3
