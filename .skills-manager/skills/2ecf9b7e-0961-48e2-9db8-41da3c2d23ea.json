@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "2ecf9b7e-0961-48e2-9db8-41da3c2d23ea",
+  "path": "novel-to-game",
+  "path_key": "novel-to-game",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "zenstory-ai/novel-to-game/novel-to-game",
+    "subpath": "skills/novel-to-game",
+    "branch": null
+  }
+}

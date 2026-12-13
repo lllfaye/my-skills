@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "d17758d2-e45b-4e9a-8170-6eb47930bf69",
+  "path": "game-design",
+  "path_key": "game-design",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "zenstory-ai/novel-to-game/game-design",
+    "subpath": "skills/game-design",
+    "branch": null
+  }
+}

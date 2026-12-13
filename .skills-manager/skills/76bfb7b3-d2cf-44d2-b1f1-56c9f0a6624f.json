@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "76bfb7b3-d2cf-44d2-b1f1-56c9f0a6624f",
+  "path": "novel-game-analyze",
+  "path_key": "novel-game-analyze",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "zenstory-ai/novel-to-game/novel-game-analyze",
+    "subpath": "skills/novel-game-analyze",
+    "branch": null
+  }
+}

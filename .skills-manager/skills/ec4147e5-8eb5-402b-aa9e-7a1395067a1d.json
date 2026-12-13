@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "ec4147e5-8eb5-402b-aa9e-7a1395067a1d",
+  "path": "game-qa",
+  "path_key": "game-qa",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "zenstory-ai/novel-to-game/game-qa",
+    "subpath": "skills/game-qa",
+    "branch": null
+  }
+}

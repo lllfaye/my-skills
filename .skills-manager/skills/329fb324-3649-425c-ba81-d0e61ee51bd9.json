@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "329fb324-3649-425c-ba81-d0e61ee51bd9",
+  "path": "game-build",
+  "path_key": "game-build",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "zenstory-ai/novel-to-game/game-build",
+    "subpath": "skills/game-build",
+    "branch": null
+  }
+}
