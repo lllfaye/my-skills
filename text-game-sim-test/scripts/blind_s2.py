@@ -13,6 +13,9 @@
   <root>/qa/sim/runs/blind-s2.jsonl                 每步 {step, day, text, buttons, chosen}
   <root>/qa/sim/screens/blind-desktop/*.png         按日/关键屏截图（day-01..、step-NNN、ending）
 
+调试提示：改完驱动先 `--max-steps 12 --log /tmp/b.jsonl --shots /tmp/b` 冒烟，再跑全量；
+一次完整局 ~300 步 × 每步 2~3 次 agent-browser 调用，整局要几分钟，别每改一行就跑整局。
+
 换一个游戏：界面词表在 DEFAULT_VOCAB，用 --config JSON 覆盖任意键即可；
 如果目标游戏的按钮不是 button/弹窗结构，改 decide() 的分支即可（别加内部状态读取）。
 """
