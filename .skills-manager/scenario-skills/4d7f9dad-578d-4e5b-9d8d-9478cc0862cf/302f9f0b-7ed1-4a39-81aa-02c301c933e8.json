@@ -6,6 +6,6 @@
   "tools": {
     "codebuddy": false,
     "codex": false,
-    "workbuddy": false
+    "workbuddy": true
   }
 }
