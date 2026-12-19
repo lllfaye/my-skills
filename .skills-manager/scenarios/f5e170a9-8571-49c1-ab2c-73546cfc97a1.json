@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scenario_id": "f5e170a9-8571-49c1-ab2c-73546cfc97a1",
+  "name": "通用 General",
+  "description": "日常通用能力：头脑风暴、浏览器自动化、技能发现与创建、并行任务调度等",
+  "icon": "sparkles",
+  "sort_order": 999
+}

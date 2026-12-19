@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scenario_id": "0cbd4883-d58a-4712-8b6a-aef3308980c1",
+  "name": "游戏设计 Game design",
+  "description": "小说改编游戏全流程：拆书、玩法/美术策划、构建、盲玩验收、分支剧情、世界观",
+  "icon": "gamepad",
+  "sort_order": 999
+}

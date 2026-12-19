@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scenario_id": "f4d7f65d-1afd-45d7-acdf-51879e279b86",
+  "name": "公众号 WeChat OA",
+  "description": "公众号内容创作与发布：账号写作覆盖层、内容搜索、存草稿箱发布",
+  "icon": "message",
+  "sort_order": 999
+}

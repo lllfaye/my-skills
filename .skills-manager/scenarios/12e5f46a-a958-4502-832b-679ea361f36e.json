@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scenario_id": "12e5f46a-a958-4502-832b-679ea361f36e",
+  "name": "编程开发 Programming",
+  "description": "软件开发工作流：调试、TDD、计划执行、代码审查、Git 工作流、MCP 构建等",
+  "icon": "code",
+  "sort_order": 999
+}
