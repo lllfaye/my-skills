@@ -1,0 +1,178 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "text-game-sim-test/evidence.schema.json",
+  "title": "文字游戏模拟试玩证据",
+  "type": "object",
+  "required": ["schemaVersion", "game", "testMode", "layer", "generatedAt", "contractPath", "summary", "profiles", "coverage", "runs", "rubric", "findings"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "game": {
+      "type": "object",
+      "required": ["name", "entry", "versionHash"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "entry": { "type": "string", "minLength": 1 },
+        "versionHash": { "type": "string", "minLength": 6 }
+      }
+    },
+    "testMode": { "enum": ["full", "quick", "simulation", "branch", "regression"] },
+    "layer": { "enum": ["S1", "S2", "S3"] },
+    "generatedAt": { "type": "string", "minLength": 10 },
+    "contractPath": { "type": "string", "minLength": 1 },
+    "summary": {
+      "type": "object",
+      "required": ["status", "oneLine", "checks", "runsTotal", "limitations"],
+      "properties": {
+        "status": { "enum": ["PASS", "CONCERNS", "FAIL"] },
+        "oneLine": { "type": "string", "minLength": 4 },
+        "checks": {
+          "type": "object",
+          "required": ["launch", "render", "input", "coreLoop", "outcome", "restart"],
+          "additionalProperties": false,
+          "properties": {
+            "launch": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+            "render": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+            "input": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+            "coreLoop": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+            "outcome": { "enum": ["PASS", "FAIL", "NOT_RUN"] },
+            "restart": { "enum": ["PASS", "FAIL", "NOT_RUN"] }
+          }
+        },
+        "runsTotal": { "type": "integer", "minimum": 0 },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "seeds", "ended", "deadEnds", "errors", "stuck", "endingCounts"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "whitebox": { "type": "boolean" },
+          "seeds": { "type": "integer", "minimum": 1 },
+          "ended": { "type": "integer", "minimum": 0 },
+          "deadEnds": { "type": "integer", "minimum": 0 },
+          "errors": { "type": "integer", "minimum": 0 },
+          "stuck": { "type": "integer", "minimum": 0 },
+          "endingCounts": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          },
+          "sampleRunIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["endings"],
+      "properties": {
+        "endings": { "$ref": "#/definitions/coverageSet" },
+        "events": { "$ref": "#/definitions/coverageSet" },
+        "scenes": { "$ref": "#/definitions/coverageSet" },
+        "keyChoices": { "$ref": "#/definitions/coverageSet" }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["runId", "profile", "seed", "layer", "tracePath", "terminal"],
+        "properties": {
+          "runId": { "type": "string", "minLength": 1 },
+          "profile": { "type": "string", "minLength": 1 },
+          "seed": { "type": ["integer", "string"] },
+          "layer": { "enum": ["S1", "S2", "S3"] },
+          "whitebox": { "type": "boolean" },
+          "tracePath": { "type": "string", "minLength": 1 },
+          "terminal": {
+            "type": "object",
+            "required": ["ended", "steps"],
+            "properties": {
+              "ended": { "type": "boolean" },
+              "outcome": { "type": ["string", "null"] },
+              "steps": { "type": "integer", "minimum": 0 },
+              "status": { "enum": ["ended", "deadEnd", "stuck", "loop", "error"] }
+            }
+          },
+          "errors": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "rubric": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "group", "dimension", "score", "evidence"],
+        "properties": {
+          "id": {
+            "enum": ["onboarding", "goalFeedback", "pacing", "difficultyFairness", "replayability", "choiceMeaning", "agency", "branchStructure", "endingSatisfaction", "stateConsequence", "premiseHook", "plotConflict", "characters", "consistency", "proseQuality", "continueWillingness"]
+          },
+          "group": { "enum": ["flow", "branch", "narrative", "overall"] },
+          "dimension": { "type": "string", "minLength": 1 },
+          "score": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+          "evidence": { "type": "string", "minLength": 1 },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "category", "source", "title", "location", "expected", "actual", "playerImpact", "repro", "evidence", "fix"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^F-[0-9]+$" },
+          "severity": { "enum": ["P0", "P1", "P2", "P3"] },
+          "category": { "enum": ["runtime", "flow", "branch", "state", "save", "consistency", "ux", "text", "balance", "docs"] },
+          "source": { "enum": ["runtime", "static", "inferred"] },
+          "title": { "type": "string", "minLength": 4 },
+          "location": { "type": "string", "minLength": 1 },
+          "expected": { "type": "string", "minLength": 1 },
+          "actual": { "type": "string", "minLength": 1 },
+          "playerImpact": { "type": "string", "minLength": 4 },
+          "repro": { "type": "string", "minLength": 1 },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "runId": { "type": "string" },
+                "step": { "type": "integer", "minimum": 0 },
+                "quote": { "type": "string" },
+                "file": { "type": "string" }
+              }
+            }
+          },
+          "fix": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "coverageSet": {
+      "type": "object",
+      "required": ["target", "reached", "items"],
+      "properties": {
+        "target": { "type": "integer", "minimum": 0 },
+        "reached": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "reached"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string" },
+              "reached": { "type": "boolean" },
+              "witnessRunId": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "7bfef5c4-1cec-4f3e-b1d7-c1418c212575",
+  "path": "text-game-sim-test",
+  "path_key": "text-game-sim-test",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
