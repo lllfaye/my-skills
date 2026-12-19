@@ -30,6 +30,7 @@ close()                   → 释放浏览器上下文等
 - `observe().text` 取玩家真正看到的文本：DOM `innerText` 或游戏 `render()` 的输出去标签/去隐藏节点，不要把 `story.js` 原始数据整份当成屏幕文本。
 - 每个种子一个干净上下文：S2 用新 browser context / 新 storage；S1 重新 `createRun`，模块级缓存、`localStorage` 残留都要隔离（必要时每个种子起独立子进程）。
 - 若游戏有多个模式（标题页、自动存档、图鉴/画廊），`reset` 要标清从哪开始；画廊等跨局内容单独记录，别当本局状态。
+- CommonJS/Node 可直接复用 [../scripts/sim_core.cjs](../scripts/sim_core.cjs) 作为运行核：适配器另给 `select(obs, { profile, popup, run, ctx }) → { auto?, candidates? }` 交代此刻哪些选项是候选、哪些是必须点的过场；`hash/diff/track/endingSummary/policies` 为可选钩子；`random`/`explorer`、连续空转/卡死判定、JSONL 轨迹（§2 格式）、`determinismCheck` 已内建。游戏专用的 `select`/`steady`/`gambler`/`goal` 写法见 [../examples/anfengxian/scripts/](../examples/anfengxian/README.md)。
 
 ## 2. 记录格式
 

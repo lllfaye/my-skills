@@ -18,7 +18,7 @@
 
 步骤：
 
-1. 在 `qa/sim/` 建 `adapter.mjs`（或 `.cjs`），`require`/`import` 游戏模块；**绝不**复制游戏的数据表或规则。
+1. 在 `qa/sim/` 建 `adapter.mjs`（或 `.cjs`），`require`/`import` 游戏模块；**绝不**复制游戏的数据表或规则。Node/CommonJS 可直接把适配器接到通用运行核 [../scripts/sim_core.cjs](../scripts/sim_core.cjs)（补一个 `select(obs, ctx)` 交代此刻的候选/过场；内建 `random`/`explorer`、循环判定、轨迹写出）；也可从 [../templates/sim-skeleton.mjs](../templates/sim-skeleton.mjs) 的异步版本改起。
 2. 实例化：`createRun()` / `new Game(seed)` 等，按游戏导出的工厂函数来；模块级的全局变量、缓存、单例要查清并在每局之间清掉，或每个种子起一个独立子进程（隔离最稳）。
 3. 适配器把公开函数映射成 4 个动作：
 
@@ -49,7 +49,7 @@ status() { return Game.isTerminal ? ... : { terminal: this.run.phase === 'ending
 
 目标：验证真实入口、真实点击与可见文本；做盲玩基线与界面抽查。
 
-1. 起服务：优先本地静态服务（如 `python3 -m http.server 8765` 后台起，不绑 `0.0.0.0`），或按项目声明的启动方式；记录 URL、视口、时区与语言。
+1. 起服务：优先本地静态服务（如 `python3 -m http.server 8765` 后台起，不绑 `0.0.0.0`），或按项目声明的启动方式；记录 URL、视口、时区与语言。浏览器自动化用 agent-browser（`agent-browser session id --scope worktree --prefix tgsim` 拿 session；`scripts/ab.sh obs|click|shot|eval` 是薄封装，`scripts/blind_s2.py` 是“读提示的新手”盲玩驱动，`--url`/`--root`/`--config` 可配）。
 2. 每个种子/画像**全新上下文**（无痕/新 storage），避免存档串线。`S2` 每次操作之间等界面稳定，别连点跳过过渡/动画；连续点击两个不同选项是另一个专门的对抗用例，要单列。
 3. 驱动循环：
    - `observe`：取当前可见屏幕文本（对 `#app` 或主容器 `innerText`，去掉隐藏元素）与当前可点选项（`button/[role=button]/[data-*]` 的可见项，记下其文本与选择器/id）。
@@ -87,4 +87,4 @@ status() { return Game.isTerminal ? ... : { terminal: this.run.phase === 'ending
 - [ ] `save/load` 与游戏真实存档机制一致（若本轮要测）
 - [ ] 轨迹：`runId`、seed、版本哈希、策略、whitebox 标记齐全
 
-样例工程（静态单文件 HTML + UMD 状态机 + 设计文档）的实测接口与注意点，见 [../examples/anfengxian-profile.md](../examples/anfengxian-profile.md)。
+样例工程（静态单文件 HTML + UMD 状态机 + 设计文档）的实测接口与注意点，见 [../examples/anfengxian-profile.md](../examples/anfengxian-profile.md)；它的全套实跑脚本（适配器、批量、见证、对抗、证据构建）与踩坑存档见 [../examples/anfengxian/README.md](../examples/anfengxian/README.md)。

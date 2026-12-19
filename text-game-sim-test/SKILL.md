@@ -57,6 +57,8 @@ description: "文字游戏模拟器测试：给文字游戏/互动叙事接上�
 
 盲玩结束后才读设计文档与源码，把“实现/引导缺陷”和“设计有意的边界”分开。盲玩中无法继续（白屏、卡死、找不到入口）就是 `P0`，到此停止深挖，先报告。
 
+`S2` 现成工具：[scripts/ab.sh](scripts/ab.sh)（agent-browser 的 obs/click/shot 封装）和 [scripts/blind_s2.py](scripts/blind_s2.py)（“读提示的新手”驱动：按界面「今日最划算」提示与主按钮走，真实点击、只读可见屏；`--config` 换 UI 词表）。它们是**脚本化的新手**，不是真人——报告里照实写，别把驱动自身的坑记成游戏缺陷。
+
 ### 第 2 步 · 搭模拟器
 
 在 `qa/sim/` 写项目专用适配器（骨架见 [templates/sim-skeleton.mjs](templates/sim-skeleton.mjs)），只做三件事：**驱动、观察、记录**。核心接口：
@@ -72,6 +74,8 @@ reset(seed) → observe() → { screen, day, text, options:[{id,label,enabled}] 
 - 先跑通 1 局完整通关（从真实入口，不跳过任何界面），再做批量。
 
 细则（策略画像、记录格式、卡死/循环判定、存档重开、边界用例）见 [references/simulator-method.md](references/simulator-method.md)。
+
+通用 S1 运行核可直接 `require` [scripts/sim_core.cjs](scripts/sim_core.cjs)：适配器负责 `createEpisode/select` 与游戏专用策略，核负责步进、`random`/`explorer` 内建策略、连续空转/卡死判定、JSONL 轨迹与 `determinismCheck`。完整参考实现（适配器、`select`、`steady/gambler/goal`、批量保留、目标见证、对抗用例、证据构建）在 [examples/anfengxian/scripts/](examples/anfengxian/README.md)。
 
 ### 第 3 步 · 跑模拟
 
@@ -147,5 +151,8 @@ python3 scripts/verify_evidence.py qa/sim-evidence.json --root <项目根>
 | [templates/report.md](templates/report.md) | 第 5 步写报告 |
 | [templates/evidence.schema.json](templates/evidence.schema.json) | 第 5 步填机读证据 |
 | [templates/sim-skeleton.mjs](templates/sim-skeleton.mjs) | 第 2 步写运行器（可复制改写） |
+| [scripts/sim_core.cjs](scripts/sim_core.cjs) | 第 2–3 步 S1 运行核（适配器驱动，commonjs，直接 require） |
+| [scripts/ab.sh](scripts/ab.sh) · [scripts/blind_s2.py](scripts/blind_s2.py) | 第 1、3 步 S2 浏览器助手与盲玩驱动（需 agent-browser；`TGSIM_SESSION`） |
+| [examples/anfengxian/scripts/](examples/anfengxian/README.md) | 完整实跑脚本存档：适配器/批量/目标见证/对抗/证据构建 + 踩坑清单 |
 | [scripts/verify_evidence.py](scripts/verify_evidence.py) | 第 5 步自检 |
 | [examples/anfengxian-profile.md](examples/anfengxian-profile.md) | 样例：静态 HTML 文字模拟器的适配笔记（盲玩结束后再读） |

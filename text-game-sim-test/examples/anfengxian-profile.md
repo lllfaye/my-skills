@@ -69,3 +69,5 @@ qa/sim/adapter.mjs  qa/sim/run.mjs  qa/sim/runs/*.jsonl  qa/sim/screens/…
 ```
 
 不改 `game/` 下任何文件；如用户要求修复，另起任务并记入报告第 5 节待拍板事项。
+
+本次实跑用到的全部脚本（适配器、批量、目标见证、对抗、证据构建）原样存档在 [anfengxian/scripts/](anfengxian/README.md)，踩坑清单也在那份 README；通用运行核/S2 驱动在 [../scripts/](../scripts/)。
